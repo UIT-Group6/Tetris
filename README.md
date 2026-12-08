@@ -17,55 +17,65 @@ Người chơi điều khiển các khối gạch rơi xuống, xếp chúng sao
 
 Các phím mới (xoay khối, ...) sẽ được bổ sung vào bảng này khi chức năng hoàn thành.
 
+Lưu ý: game chỉ nhận phím khi cửa sổ console đang được chọn (click vào cửa sổ trước khi chơi).
+
 ## Các khối gạch
 
-Bảy loại khối chuẩn của Tetris: **I, O, T, S, Z, J, L**.
+Bảy loại khối chuẩn của Tetris: **I, O, T, S, Z, J, L**, mỗi loại là một lớp con của `Block`.
 
 ## Chức năng
 
-Đã có trong code nền:
-- [x] Vẽ khung màn hình, sinh khối ngẫu nhiên, khối rơi tự động
-- [x] Di chuyển trái/phải, kiểm tra va chạm với tường và các khối khác
+Đã hoàn thành:
+- [x] Vẽ khung màn hình, sinh khối ngẫu nhiên đủ 7 loại, khối rơi tự động
+- [x] Di chuyển trái/phải/xuống, kiểm tra va chạm với tường và các khối khác
+- [x] Xóa hàng đầy
+- [x] Cấu trúc lại thành các class và module (`Block`, `Board`, `Renderer`, `Game`)
 
 Đang thực hiện / dự kiến (theo phân công nhóm):
-- [ ] Xóa hàng đầy (`removeLine`)
 - [ ] Xoay khối
 - [ ] Tính điểm và level, tăng tốc độ rơi
-- [ ] Giao diện vuông vức, menu, màu sắc, âm thanh
 - [ ] Kết thúc game (game over)
-- [ ] Cấu trúc lại thành các class (`Block`, `Board`, `Game`, ...)
-- [ ] Các tính năng sáng tạo thêm (lưu high score, ...)
+- [ ] Giao diện vuông vức, menu, màu sắc, hiển thị điểm và khối kế tiếp
+- [ ] Âm thanh và các tính năng sáng tạo thêm (lưu high score, ...)
 
 ## Yêu cầu hệ thống
 
-- Hệ điều hành **Windows** (code dùng `conio.h`, `system("cls")`, `_sleep`)
-- Trình biên dịch C++ (g++ / MinGW, hoặc Visual Studio)
+- Hệ điều hành **Windows** (code dùng `<conio.h>`, `<windows.h>`, `system("cls")`)
+- Trình biên dịch C++11 trở lên (g++ / MinGW, hoặc Visual Studio)
 
 ## Cách build và chạy
 
-**Dùng g++ (MinGW):**
+**Dùng g++ (MinGW)**, đứng ở thư mục gốc của repo:
 
 ```bash
-g++ main.cpp -o tetris.exe
+g++ -std=c++11 src/*.cpp -o tetris.exe
 tetris.exe
 ```
 
-**Dùng IDE (Code::Blocks, Dev-C++, Visual Studio):** mở `main.cpp`, biên dịch và chạy như bình thường.
+**Dùng IDE (Code::Blocks, Dev-C++, Visual Studio, VS Code):** thêm toàn bộ file trong thư mục `src/` vào project, đặt chuẩn C++11 trở lên, biên dịch và chạy.
 
-> Nếu gặp lỗi với `_sleep` hoặc `conio.h`, báo cho Tech lead trên Slack để cả nhóm thống nhất trình biên dịch.
+> Nếu gặp lỗi biên dịch liên quan đến `conio.h` hoặc `windows.h`, báo cho Tech lead trên Slack để cả nhóm thống nhất trình biên dịch.
 
 ## Cấu trúc thư mục
 
 ```
 Tetris/
-├── main.cpp           # mã nguồn chính
-├── README.md          # tài liệu này
-├── CONTRIBUTING.md    # quy ước làm việc nhóm
+├── src/
+│   ├── main.cpp         # điểm vào chương trình
+│   ├── Game.h/.cpp      # vòng lặp game, nhận phím, điều khiển khối rơi
+│   ├── Board.h/.cpp     # bảng chơi, va chạm, xóa hàng đầy
+│   ├── Block.h/.cpp     # lớp Block và 7 lớp con I, O, T, S, Z, J, L
+│   ├── Renderer.h/.cpp  # vẽ màn hình
+│   └── Platform.h       # các hàm phụ thuộc Windows (phím, sleep, xóa màn hình)
+├── docs/
+│   └── class-diagram.md # sơ đồ lớp và mô tả module
+├── README.md
+├── CONTRIBUTING.md
 ├── LICENSE
 └── .gitignore
 ```
 
-Cấu trúc sẽ được mở rộng (thư mục `src/`, `docs/`, ...) khi nhóm tách code thành các module.
+Chi tiết cách chia class và trách nhiệm từng module xem [docs/class-diagram.md](docs/class-diagram.md).
 
 ## Đóng góp
 

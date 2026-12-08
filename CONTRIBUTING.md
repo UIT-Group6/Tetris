@@ -1,6 +1,6 @@
 # Hướng dẫn đóng góp (CONTRIBUTING)
 
-Đồ án Tetris - SS004.G11.CN1.CNTT. Tài liệu này quy định cách cả nhóm làm việc trên Git/GitHub. Mọi thành viên cần đọc và làm theo.
+Đồ án Tetris - SS004.G11.CN1.CNTT. Tài liệu này quy định cách cả nhóm làm việc trên Git/GitHub và cách viết code theo cấu trúc chung. Mọi thành viên cần đọc và làm theo.
 
 ## 1. Nguyên tắc chung
 
@@ -10,6 +10,10 @@
 - Ai cũng phải code và có commit trên Git (yêu cầu 100% thành viên).
 - Tài khoản GitHub dùng email `.uit.edu.vn`, tên hiển thị dạng `UIT MSSV`.
 - Trao đổi và thắc mắc ở kênh Slack của nhóm, việc cần làm ghi trên Trello/GitHub Projects.
+- Repo chính thức: https://github.com/UIT-Group6/Tetris. Kiểm tra bằng `git remote -v`; nếu còn địa chỉ cũ thì đổi:
+  ```bash
+  git remote set-url origin https://github.com/UIT-Group6/Tetris.git
+  ```
 
 ## 2. Đặt tên branch
 
@@ -18,9 +22,9 @@ Dạng: `<loại>/<tên-việc-ngắn-gọn>` (chữ thường, dùng dấu gạ
 | Loại | Dùng khi | Ví dụ |
 |---|---|---|
 | `feature/` | thêm chức năng mới | `feature/rotate-block` |
-| `fix/` | sửa lỗi | `fix/remove-line` |
-| `refactor/` | cấu trúc lại code, không đổi chức năng | `refactor/block-class` |
-| `docs/` | tài liệu, README, báo cáo | `docs/contributing` |
+| `fix/` | sửa lỗi | `fix/wall-collision` |
+| `refactor/` | cấu trúc lại code, không đổi chức năng | `refactor/split-modules` |
+| `docs/` | tài liệu, README, báo cáo | `docs/update-readme` |
 | `test/` | test case, kiểm thử | `test/collision-cases` |
 
 ## 3. Viết commit message
@@ -28,8 +32,8 @@ Dạng: `<loại>/<tên-việc-ngắn-gọn>` (chữ thường, dùng dấu gạ
 Dạng: `<loại>: <mô tả ngắn, rõ ràng>`
 
 - `feat: thêm hàm xoay khối T`
-- `fix: sửa lỗi removeLine xóa hàng tường`
-- `refactor: chuyển struct Blocks thành class Block`
+- `fix: sửa lỗi xoay xuyên tường`
+- `refactor: tách hàm vẽ ra Renderer`
 - `docs: cập nhật README`
 - `test: thêm test va chạm với tường`
 
@@ -48,7 +52,7 @@ git pull origin main
 # 2. Tạo branch mới từ main
 git checkout -b feature/ten-viec
 
-# 3. Code, rồi commit
+# 3. Code, biên dịch và chạy thử, rồi commit
 git add .
 git commit -m "feat: mô tả ngắn"
 
@@ -57,7 +61,7 @@ git push origin feature/ten-viec
 ```
 
 5. Lên GitHub, bấm **Compare & pull request**, tạo PR vào `main`.
-6. Tech lead (Triết) review. Sửa theo góp ý nếu có, rồi được **approve và merge**.
+6. Có ít nhất 1 bạn **review và Approve**; Tech lead (Triết) kiểm tra rồi merge. Tác giả PR không tự approve PR của mình.
 7. Sau khi merge, quay về `main`, `git pull` để lấy bản mới và xóa branch cũ nếu không dùng nữa.
 
 ## 5. Quy tắc Pull Request
@@ -65,8 +69,9 @@ git push origin feature/ten-viec
 - Tiêu đề rõ ràng, ví dụ: `Thêm chức năng xoay khối`.
 - Mô tả ngắn: đã làm gì, ảnh hưởng file nào, đã chạy thử chưa.
 - PR **nhỏ, tập trung một việc** thì dễ review hơn.
-- Trước khi mở PR: biên dịch và chạy thử, đảm bảo game không bị lỗi.
-- Cần ít nhất **1 người review/approve** mới được merge.
+- Trước khi mở PR: biên dịch (`g++ -std=c++11 src/*.cpp -o tetris.exe`) và chơi thử, đảm bảo game không bị lỗi.
+- Cần ít nhất **1 người review/approve** mới được merge. Nên review chéo giữa các thành viên.
+- Không dùng tùy chọn bypass rules để merge, trừ khi đã báo cả nhóm.
 
 ## 6. Xử lý conflict
 
@@ -82,39 +87,41 @@ git commit -m "fix: giải quyết conflict với main"
 git push origin feature/ten-viec
 ```
 
-- Tự giải quyết trước; nếu không chắc thì hỏi Tech lead trên Slack.
+- Tự giải quyết trước; nếu không chắc thì hỏi Tech lead trên Slack. Không xóa code của bạn khác khi chưa hỏi.
 - **Chụp màn hình** lúc có conflict và lúc giải quyết xong để làm minh chứng cho báo cáo.
 
-## 7. Phân công và branch dự kiến
+## 7. Cấu trúc code và nơi đặt code
+
+Chương trình chia thành các module trong thư mục `src/` (sơ đồ lớp: [docs/class-diagram.md](docs/class-diagram.md)):
+
+| File | Trách nhiệm | Không làm |
+|---|---|---|
+| `Block.h/.cpp` | Hình dạng, vị trí, xoay của một khối; 7 lớp con I, O, T, S, Z, J, L | Không biết gì về bảng chơi |
+| `Board.h/.cpp` | Lưới ô, tường, kiểm tra va chạm, ghi khối vào bảng, xóa hàng đầy | Không vẽ, không nhận phím |
+| `Renderer.h/.cpp` | Vẽ màn hình (bảng, khối, sau này là điểm, menu, màu) | Không chứa luật chơi |
+| `Game.h/.cpp` | Vòng lặp game, nhận phím, điều khiển khối rơi, điểm, level | Không tự vẽ, không tự kiểm tra va chạm |
+| `Platform.h` | Các hàm phụ thuộc Windows (`_kbhit`, `_getch`, `Sleep`, `cls`) | |
+| `main.cpp` | Tạo `Game` và gọi `run()` | |
+
+Quy tắc khi viết code:
+- **Đặt code đúng module.** Luật chơi ở `Board`/`Game`, vẽ ở `Renderer`, hàm riêng của Windows ở `Platform.h`. Không `#include <conio.h>` hay `<windows.h>` ở file khác.
+- **Thêm loại khối mới** bằng cách tạo lớp con của `Block` (không sửa các lớp khác), rồi thêm vào `Block::createRandom()`.
+- **Không dùng biến toàn cục.** Trạng thái nằm trong các class.
+- **Tìm các chú thích `TODO (...)`** trong code để biết chỗ cần bổ sung cho từng việc.
+- Muốn **thêm file hoặc đổi cấu trúc class**, báo Tech lead trên Slack trước để cả nhóm không làm trùng và không conflict.
+- Đặt tên: class viết hoa chữ cái đầu (`Board`), hàm và biến viết kiểu `camelCase` (`clearFullLines`), hằng số viết hoa (`WIDTH`).
+
+## 8. Phân công và branch dự kiến
 
 | Thành viên | Vai trò | Việc chính / branch gợi ý |
 |---|---|---|
 | Nguyễn Mạnh Cường (26730092) | TV1 - Trưởng nhóm/PM | Trello, Slack, hợp đồng nhóm; code: `feature/high-score` |
-| Nguyễn Đức Hoàng Phương (26730124) | TV2 - Tài liệu LaTeX | Overleaf, báo cáo, slide; code: `feature/game-over` |
-| Đặng Lâm Triết (26730141) | TV3 - Git & kiến trúc (Tech lead) | Review/merge PR; `refactor/block-class`, `refactor/split-modules` |
-| Nguyễn Trung Tín (26730138) | TV4 - Gameplay | `fix/blocks-table`, `fix/remove-line`, `feature/rotate-block`, `feature/score-level` |
-| Trương Thanh Thảo (26730131) | TV5 - UI/QA | `feature/ui-square-board`, `feature/menu`, `feature/speed-up`, `test/...` |
+| Nguyễn Đức Hoàng Phương (26730124) | TV2 - Tài liệu LaTeX | Overleaf, báo cáo, slide; code: một việc nhỏ như `feature/next-block-preview` |
+| Đặng Lâm Triết (26730141) | TV3 - Git & kiến trúc (Tech lead) | Review/merge PR; `refactor/split-modules` (tách class, module), sơ đồ lớp trong `docs/` |
+| Nguyễn Trung Tín (26730138) | TV4 - Gameplay | `feature/rotate-block`, `feature/score-level`, `feature/game-over` |
+| Trương Thanh Thảo (26730131) | TV5 - UI/QA | `feature/ui-square-board`, `feature/menu`, `feature/show-score`, `feature/color-sound`, `test/test-cases` |
 
-(Đây là gợi ý, nhóm có thể điều chỉnh. Mỗi việc nên có thẻ Trello hoặc Issue tương ứng.)
-
-## 8. Cấu trúc thư mục dự kiến
-
-```
-Tetris/
-├── README.md
-├── CONTRIBUTING.md
-├── .gitignore
-├── docs/            # sơ đồ lớp, tài liệu kỹ thuật
-├── src/
-│   ├── main.cpp
-│   ├── Block.h / Block.cpp
-│   ├── Board.h / Board.cpp
-│   ├── Game.h / Game.cpp
-│   └── Renderer.h / Renderer.cpp
-└── report/          # file LaTeX (hoặc link Overleaf)
-```
-
-Giai đoạn đầu có thể giữ code trong `main.cpp`; Tech lead sẽ thông báo khi tách module.
+(Đây là gợi ý, nhóm có thể điều chỉnh. Mỗi việc nên có thẻ Trello hoặc Issue tương ứng. Chi tiết từng thẻ xem trên Trello.)
 
 ## 9. Chỉ tiêu của đồ án (cả nhóm cùng theo dõi)
 
@@ -127,6 +134,13 @@ Hạn nộp báo cáo và slide: **8:00 sáng 16/12/2026**.
 
 ## 10. Biên dịch
 
-Cả nhóm dùng **một trình biên dịch chung** (cập nhật tên IDE/compiler vào đây sau khi thống nhất): `...`
+Cả nhóm dùng **g++ (MinGW) với chuẩn C++11 trở lên**, đứng ở thư mục gốc của repo:
 
-Lưu ý: code nền dùng `conio.h` và `_sleep` nên chỉ chạy trên Windows.
+```bash
+g++ -std=c++11 src/*.cpp -o tetris.exe
+tetris.exe
+```
+
+Nếu dùng IDE (Code::Blocks, Dev-C++, Visual Studio, VS Code), thêm toàn bộ file trong `src/` vào project và đặt chuẩn C++11 trở lên. Không commit file `.exe` hoặc thư mục build lên Git.
+
+Lưu ý: code dùng `<conio.h>` và `<windows.h>` nên chỉ chạy trên Windows.
