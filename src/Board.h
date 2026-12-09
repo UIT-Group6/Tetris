@@ -23,5 +23,13 @@ public:
     char at(int row, int col) const { return grid[row][col]; }
 
 private:
+    // Hang 'row' da day chua? Chi xet ben trong khung (cot 1 den WIDTH-2).
+    bool isRowFull(int row) const;
+
+    // Xoa hang 'row' va dich cac hang phia tren xuong 1 hang.
+    // Chi dich ben trong khung (cot 1 den WIDTH-2, hang 1 den row),
+    // khong dong vao tuong '#'.
+    void shiftDown(int row);
+
     char grid[HEIGHT][WIDTH];
 };

@@ -27,24 +27,29 @@ void Board::place(const Block& b) {
                 grid[b.getY() + i][b.getX() + j] = b.cell(i, j);
 }
 
+bool Board::isRowFull(int row) const {
+    for (int j = 1; j < WIDTH - 1; j++)
+        if (grid[row][j] == ' ') return false;
+    return true;
+}
+
+void Board::shiftDown(int row) {
+    for (int r = row; r > 1; r--)
+        for (int j = 1; j < WIDTH - 1; j++)
+            grid[r][j] = grid[r - 1][j];
+    for (int j = 1; j < WIDTH - 1; j++)
+        grid[1][j] = ' ';            // hang 1 (duoi tuong tren) thanh hang trong
+}
+
 int Board::clearFullLines() {
     int cleared = 0;
-    int i = HEIGHT - 2;
-    while (i >= 1) {
-        bool full = true;
-        for (int j = 1; j < WIDTH - 1; j++)
-            if (grid[i][j] == ' ') { full = false; break; }
-
-        if (full) {
-            // Dich cac hang phia tren xuong, chi dich phan ben trong khung.
-            for (int r = i; r > 1; r--)
-                for (int j = 1; j < WIDTH - 1; j++)
-                    grid[r][j] = grid[r - 1][j];
-            for (int j = 1; j < WIDTH - 1; j++)
-                grid[1][j] = ' ';
-            cleared++;               // kiem tra lai cung hang i (da duoc dich xuong)
+    int row = HEIGHT - 2;            // hang duoi cung ben trong khung
+    while (row >= 1) {
+        if (isRowFull(row)) {
+            shiftDown(row);
+            cleared++;               // khong giam row: kiem tra lai hang vua duoc dich xuong
         } else {
-            i--;
+            row--;
         }
     }
     return cleared;
