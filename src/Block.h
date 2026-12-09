@@ -5,7 +5,8 @@
 
 class Block {
 public:
-    static const int SIZE = 4;                 // moi khoi nam trong luoi 4x4
+    static const int SIZE  = 4;                // moi khoi nam trong luoi 4x4
+    static const int COUNT = 7;                // so loai khoi: I, O, T, S, Z, J, L
 
     Block(char symbol, int startX = 5, int startY = 0);
     virtual ~Block() = default;
@@ -26,8 +27,9 @@ public:
     static std::unique_ptr<Block> createRandom();
 
 protected:
-    // Dat hinh dang khoi bang 4 chuoi, moi chuoi dung 4 ky tu (' ' la o trong).
-    void setShape(const char* r0, const char* r1, const char* r2, const char* r3);
+    // Dat hinh dang khoi tu 1 dong cua bang BLOCK_SHAPES: 4 chuoi, moi chuoi
+    // dung 4 ky tu (' ' la o trong).
+    void setShape(const char* const rows[SIZE]);
 
     char shape[SIZE][SIZE];
     char symbol;
