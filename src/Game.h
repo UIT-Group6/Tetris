@@ -23,6 +23,7 @@ private:
     std::unique_ptr<Block> current;
 
     bool running;
+    bool gameOver;                   // true khi khoi moi khong con cho dat
     int  fallDelayMs;                // thoi gian giua 2 lan roi
 
     // TODO (TV4 - Tin): diem, level, tang toc do (feature/score-level).

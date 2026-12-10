@@ -3,16 +3,20 @@
 
 #include <cstdlib>
 #include <ctime>
+#include <iostream>
 
-Game::Game() : running(true), fallDelayMs(500), score(0), level(1) {
+Game::Game() : running(true), gameOver(false), fallDelayMs(500), score(0), level(1) {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
     spawnBlock();
 }
 
 void Game::spawnBlock() {
     current = Block::createRandom();
-    // TODO (TV4 - Tin, feature/game-over): neu !board.canPlace(*current, 0, 0)
-    // thi ket thuc game (running = false) va hien thong bao.
+    // Khoi moi sinh ra o dinh ma da dung khoi cu: bang da chat len dinh.
+    if (!board.canPlace(*current, 0, 0)) {
+        gameOver = true;
+        running = false;             // dung vong lap trong run()
+    }
 }
 
 bool Game::tryMove(int dx, int dy) {
@@ -51,4 +55,6 @@ void Game::run() {
         renderer.draw(board, current.get());
         sleepMs(fallDelayMs);
     }
+    if (gameOver)
+        std::cout << "GAME OVER\n";
 }
