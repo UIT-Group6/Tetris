@@ -15,6 +15,46 @@
     inline char readKey()         { return static_cast<char>(_getch()); }
     inline void sleepMs(int ms)   { Sleep(ms); }
     inline void clearScreen()     { std::system("cls"); }
+
+    inline WORD defaultConsoleAttr() {
+        static WORD attr = []() {
+            CONSOLE_SCREEN_BUFFER_INFO info;
+            if (GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info))
+                return info.wAttributes;
+            return static_cast<WORD>(FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE);
+        }();
+        return attr;
+    }
+
+    inline void setColorForSymbol(char symbol) {
+        WORD attr = defaultConsoleAttr();
+        switch (symbol) {
+            case 'I': attr = FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY; break; // Cyan
+            case 'O': attr = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY; break;  // Yellow
+            case 'T': attr = FOREGROUND_RED | FOREGROUND_BLUE | FOREGROUND_INTENSITY; break;   // Magenta
+            case 'S': attr = FOREGROUND_GREEN | FOREGROUND_INTENSITY; break;                   // Green
+            case 'Z': attr = FOREGROUND_RED | FOREGROUND_INTENSITY; break;                     // Red
+            case 'J': attr = FOREGROUND_BLUE | FOREGROUND_INTENSITY; break;                    // Blue
+            case 'L': attr = FOREGROUND_RED | FOREGROUND_GREEN; break;                         // Orange/Dark Yellow
+            case '#': attr = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE; break;       // Gray wall
+            default: break;
+        }
+        SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), attr);
+    }
+
+    inline void resetColor() {
+        SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), defaultConsoleAttr());
+    }
+
+    inline void playClearSound(int lines) {
+        int freq = 600 + lines * 150;
+        Beep(freq, 80);
+    }
+
+    inline void playGameOverSound() {
+        Beep(400, 120);
+        Beep(300, 180);
+    }
 #else
     // Ban rut gon de co the bien dich/kiem tra logic tren he dieu hanh khac.
     #include <chrono>
@@ -24,4 +64,8 @@
     inline char readKey()         { return 0; }
     inline void sleepMs(int ms)   { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
     inline void clearScreen()     { std::system("clear"); }
+    inline void setColorForSymbol(char) {}
+    inline void resetColor()      {}
+    inline void playClearSound(int) {}
+    inline void playGameOverSound() {}
 #endif

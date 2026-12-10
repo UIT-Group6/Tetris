@@ -37,6 +37,7 @@ private:
     std::unique_ptr<Block> current;
 
     bool running;
+    bool gameOver;
     int  fallDelayMs;                // thoi gian giua 2 lan roi
 
     int score;
