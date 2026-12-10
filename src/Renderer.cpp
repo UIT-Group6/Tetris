@@ -3,7 +3,7 @@
 
 #include <iostream>
 
-void Renderer::draw(const Board& board, const Block* current) const {
+void Renderer::draw(const Board& board, const Block* current, int score) const {
     char screen[Board::HEIGHT][Board::WIDTH];
     for (int i = 0; i < Board::HEIGHT; i++)
         for (int j = 0; j < Board::WIDTH; j++)
@@ -27,5 +27,6 @@ void Renderer::draw(const Board& board, const Block* current) const {
             std::cout << screen[i][j];
         std::cout << '\n';
     }
+    std::cout << "Diem: " << score << '\n';
     std::cout.flush();
 }

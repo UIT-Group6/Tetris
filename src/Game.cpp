@@ -40,15 +40,23 @@ void Game::update() {
     // Khoi cham day: ghi vao bang, xoa hang day, sinh khoi moi.
     board.place(*current);
     int cleared = board.clearFullLines();
-    (void)cleared;                   // TODO (TV4 - Tin): cong diem, len level theo 'cleared'.
+    addScore(cleared);
     spawnBlock();
+}
+
+void Game::addScore(int cleared) {
+    // Diem theo so hang xoa cung luc; xoa nhieu hang mot luc duoc thuong.
+    static const int LINE_POINTS[] = { 0, 100, 300, 500, 800 };
+    if (cleared <= 0) return;
+    if (cleared > 4) cleared = 4;    // 1 khoi 4x4 xoa toi da 4 hang
+    score += LINE_POINTS[cleared] * level;
 }
 
 void Game::run() {
     while (running) {
         handleInput();
         update();
-        renderer.draw(board, current.get());
+        renderer.draw(board, current.get(), score);
         sleepMs(fallDelayMs);
     }
 }

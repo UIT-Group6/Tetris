@@ -18,6 +18,10 @@ private:
     void update();                   // khoi roi 1 o, xu ly khi cham day
     bool tryMove(int dx, int dy);
 
+    // Cong diem khi xoa 'cleared' hang cung luc:
+    // 1/2/3/4 hang = 100/300/500/800 diem, nhan voi level.
+    void addScore(int cleared);
+
     Board board;
     Renderer renderer;
     std::unique_ptr<Block> current;
@@ -25,7 +29,7 @@ private:
     bool running;
     int  fallDelayMs;                // thoi gian giua 2 lan roi
 
-    // TODO (TV4 - Tin): diem, level, tang toc do (feature/score-level).
     int score;
+    // TODO (TV4 - Tin): tang level va toc do theo so hang da xoa.
     int level;
 };
