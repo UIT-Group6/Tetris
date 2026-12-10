@@ -12,6 +12,7 @@ Người chơi điều khiển các khối gạch rơi xuống, xếp chúng sao
 |---|---|
 | `a` | Di chuyển khối sang trái |
 | `d` | Di chuyển khối sang phải |
+| `w` | Xoay khối 90° theo chiều kim đồng hồ (không xoay nếu vướng tường hoặc khối khác) |
 | `x` | Cho khối rơi nhanh xuống một ô |
 | `q` | Thoát game |
 

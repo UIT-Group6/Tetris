@@ -24,9 +24,25 @@ void Block::setShape(const char* const rows[SIZE]) {
         for (int j = 0; j < SIZE; j++) shape[i][j] = rows[i][j];
 }
 
+// Xoay khoi 90 do theo chieu kim dong ho trong luoi 4x4.
+// O (i, j) moi lay tu o (SIZE-1-j, i) cu. Vi du voi I:
+//   "    "      "  I "
+//   "IIII"  ->  "  I "
+//   "    "      "  I "
+//   "    "      "  I "
 void Block::rotate() {
-    // TODO (TV4 - Tin): viet logic xoay. Hien tai chua xoay.
+    char old[SIZE][SIZE];
+    for (int i = 0; i < SIZE; i++)
+        for (int j = 0; j < SIZE; j++)
+            old[i][j] = shape[i][j];
+
+    for (int i = 0; i < SIZE; i++)
+        for (int j = 0; j < SIZE; j++)
+            shape[i][j] = old[SIZE - 1 - j][i];
 }
+
+// Khoi O la hinh vuong, xoay xong van y nguyen: override de khong lam gi.
+void OBlock::rotate() {}
 
 std::unique_ptr<Block> Block::createRandom() {
     switch (std::rand() % COUNT) {

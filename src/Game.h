@@ -17,6 +17,7 @@ private:
     void handleInput();
     void update();                   // khoi roi 1 o, xu ly khi cham day
     bool tryMove(int dx, int dy);
+    void tryRotate();                // xoay khoi, neu bi vuong thi tra ve nhu cu
 
     // Cong diem khi xoa 'cleared' hang cung luc:
     // 1/2/3/4 hang = 100/300/500/800 diem, nhan voi level.
