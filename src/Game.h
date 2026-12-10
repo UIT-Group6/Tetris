@@ -13,6 +13,9 @@ public:
     void run();                      // vong lap chinh, ket thuc khi nhan 'q'
 
 private:
+    bool showMenu();                 // tra ve true neu chon Choi, false neu chon Thoat
+    void resetGame();                // khoi tao lai trang thai cho van choi moi
+    void playLoop();                 // vong lap choi game
     void spawnBlock();
     void handleInput();
     void update();                   // khoi roi 1 o, xu ly khi cham day

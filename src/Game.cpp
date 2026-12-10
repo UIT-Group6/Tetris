@@ -7,6 +7,15 @@
 Game::Game()
     : running(true), fallDelayMs(START_DELAY_MS), score(0), level(1), linesCleared(0) {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
+}
+
+void Game::resetGame() {
+    board.reset();
+    running = true;
+    fallDelayMs = START_DELAY_MS;
+    score = 0;
+    level = 1;
+    linesCleared = 0;
     spawnBlock();
 }
 
@@ -76,11 +85,47 @@ void Game::addLines(int cleared) {
     fallDelayMs = delay;
 }
 
-void Game::run() {
+bool Game::showMenu() {
+    int selected = 0;
+    while (true) {
+        renderer.drawMenu(selected);
+        int key = readMenuKey();
+        if (key == 'w' || key == 'W' || key == 'U') {
+            selected = (selected + 2) % 3;
+        } else if (key == 's' || key == 'S' || key == 'D') {
+            selected = (selected + 1) % 3;
+        } else if (key == '1') {
+            return true;
+        } else if (key == '2') {
+            renderer.drawInstructions();
+            readMenuKey();
+        } else if (key == '3' || key == 'q' || key == 'Q') {
+            return false;
+        } else if (key == '\r' || key == '\n') {
+            if (selected == 0) return true;
+            if (selected == 1) {
+                renderer.drawInstructions();
+                readMenuKey();
+            } else {
+                return false;
+            }
+        }
+    }
+}
+
+void Game::playLoop() {
+    resetGame();
     while (running) {
         handleInput();
+        if (!running) break;
         update();
         renderer.draw(board, current.get(), score, level);
-        sleepMs(fallDelayMs);
+        if (running) sleepMs(fallDelayMs);
+    }
+}
+
+void Game::run() {
+    while (showMenu()) {
+        playLoop();
     }
 }
