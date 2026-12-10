@@ -22,6 +22,15 @@ private:
     // 1/2/3/4 hang = 100/300/500/800 diem, nhan voi level.
     void addScore(int cleared);
 
+    // Cong so hang da xoa; moi LINES_PER_LEVEL hang len 1 level,
+    // moi level roi nhanh hon (giam fallDelayMs).
+    void addLines(int cleared);
+
+    static const int LINES_PER_LEVEL = 5;    // so hang can xoa de len 1 level
+    static const int START_DELAY_MS  = 500;  // toc do roi o level 1
+    static const int DELAY_STEP_MS   = 50;   // moi level nhanh them
+    static const int MIN_DELAY_MS    = 100;  // nhanh nhat
+
     Board board;
     Renderer renderer;
     std::unique_ptr<Block> current;
@@ -30,6 +39,6 @@ private:
     int  fallDelayMs;                // thoi gian giua 2 lan roi
 
     int score;
-    // TODO (TV4 - Tin): tang level va toc do theo so hang da xoa.
     int level;
+    int linesCleared;                // tong so hang da xoa tu dau game
 };

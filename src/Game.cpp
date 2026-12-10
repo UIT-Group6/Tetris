@@ -4,7 +4,8 @@
 #include <cstdlib>
 #include <ctime>
 
-Game::Game() : running(true), fallDelayMs(500), score(0), level(1) {
+Game::Game()
+    : running(true), fallDelayMs(START_DELAY_MS), score(0), level(1), linesCleared(0) {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
     spawnBlock();
 }
@@ -40,7 +41,8 @@ void Game::update() {
     // Khoi cham day: ghi vao bang, xoa hang day, sinh khoi moi.
     board.place(*current);
     int cleared = board.clearFullLines();
-    addScore(cleared);
+    addScore(cleared);               // tinh diem theo level hien tai
+    addLines(cleared);               // roi moi xet len level
     spawnBlock();
 }
 
@@ -52,11 +54,21 @@ void Game::addScore(int cleared) {
     score += LINE_POINTS[cleared] * level;
 }
 
+void Game::addLines(int cleared) {
+    if (cleared <= 0) return;
+    linesCleared += cleared;
+    level = 1 + linesCleared / LINES_PER_LEVEL;
+
+    int delay = START_DELAY_MS - (level - 1) * DELAY_STEP_MS;
+    if (delay < MIN_DELAY_MS) delay = MIN_DELAY_MS;
+    fallDelayMs = delay;
+}
+
 void Game::run() {
     while (running) {
         handleInput();
         update();
-        renderer.draw(board, current.get(), score);
+        renderer.draw(board, current.get(), score, level);
         sleepMs(fallDelayMs);
     }
 }
