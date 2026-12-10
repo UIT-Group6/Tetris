@@ -5,15 +5,17 @@
 #include <ctime>
 
 Game::Game()
-    : running(true), fallDelayMs(START_DELAY_MS), score(0), level(1), linesCleared(0) {
+    : running(true), gameOver(false), fallDelayMs(START_DELAY_MS), score(0), level(1), linesCleared(0) {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
     spawnBlock();
 }
 
 void Game::spawnBlock() {
     current = Block::createRandom();
-    // TODO (TV4 - Tin, feature/game-over): neu !board.canPlace(*current, 0, 0)
-    // thi ket thuc game (running = false) va hien thong bao.
+    if (!board.canPlace(*current, 0, 0)) {
+        running = false;
+        gameOver = true;
+    }
 }
 
 bool Game::tryMove(int dx, int dy) {
@@ -53,6 +55,9 @@ void Game::update() {
     // Khoi cham day: ghi vao bang, xoa hang day, sinh khoi moi.
     board.place(*current);
     int cleared = board.clearFullLines();
+    if (cleared > 0) {
+        playClearSound(cleared);
+    }
     addScore(cleared);               // tinh diem theo level hien tai
     addLines(cleared);               // roi moi xet len level
     spawnBlock();
@@ -82,5 +87,8 @@ void Game::run() {
         update();
         renderer.draw(board, current.get(), score, level);
         sleepMs(fallDelayMs);
+    }
+    if (gameOver) {
+        playGameOverSound();
     }
 }
