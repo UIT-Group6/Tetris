@@ -21,6 +21,18 @@ bool Game::tryMove(int dx, int dy) {
     return true;
 }
 
+void Game::tryRotate() {
+    // current co kieu Block*, nhung tro toi IBlock/OBlock/...: goi rotate()
+    // se chay dung ham cua lop con (da hinh). OBlock chay ban rong.
+    current->rotate();
+
+    // Xoay xong ma dung tuong hoac dung khoi khac thi xoay them 3 lan
+    // (tong 4 lan = 360 do) de tro ve hinh cu.
+    if (!board.canPlace(*current, 0, 0)) {
+        for (int k = 0; k < 3; k++) current->rotate();
+    }
+}
+
 void Game::handleInput() {
     if (!keyPressed()) return;
     char c = readKey();
@@ -28,8 +40,8 @@ void Game::handleInput() {
         case 'a': tryMove(-1, 0); break;
         case 'd': tryMove(1, 0);  break;
         case 'x': tryMove(0, 1);  break;
+        case 'w': tryRotate();     break;
         case 'q': running = false; break;
-        // TODO (TV4 - Tin): them phim xoay khoi, goi current->rotate().
         default: break;
     }
 }

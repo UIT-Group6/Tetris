@@ -17,6 +17,7 @@ private:
     void handleInput();
     void update();                   // khoi roi 1 o, xu ly khi cham day
     bool tryMove(int dx, int dy);
+    void tryRotate();                // xoay khoi, neu bi vuong thi tra ve nhu cu
 
     Board board;
     Renderer renderer;
