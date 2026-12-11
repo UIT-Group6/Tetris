@@ -23,8 +23,10 @@ void Renderer::draw(const Board& board, const Block* current, int score, int lev
 
     clearScreen();
     for (int i = 0; i < Board::HEIGHT; i++) {
-        for (int j = 0; j < Board::WIDTH; j++)
-            std::cout << screen[i][j];
+        for (int j = 0; j < Board::WIDTH; j++) {
+            char ch = screen[i][j];
+            std::cout << ch << ch;
+        }
         std::cout << '\n';
     }
     std::cout << "Diem: " << score << "   Level: " << level << '\n';
