@@ -5,24 +5,33 @@
 #include <ctime>
 #include <iostream>
 
-Game::Game() : running(true), gameOver(false), fallDelayMs(500), score(0), level(1) {
-    std::srand(static_cast<unsigned>(std::time(nullptr)));
+Game::Game()
+    : running(true),
+      gameOver(false), // [TV2 - feature/game-over] Khoi tao trang thai chua thua
+      fallDelayMs(500),
+      score(0),
+      level(1) {
+    std::srand(static_cast<unsigned int>(std::time(nullptr)));
     spawnBlock();
 }
 
 void Game::spawnBlock() {
     current = Block::createRandom();
-    // Khoi moi sinh ra o dinh ma da dung khoi cu: bang da chat len dinh.
+
+    // [TV2 - feature/game-over] Kiem tra va cham ngay khi khoi moi vua sinh ra.
+    // Neu khong the dat khoi tai vi tri mac dinh (x=5, y=0) -> Tran bang -> Game Over.
     if (!board.canPlace(*current, 0, 0)) {
         gameOver = true;
-        running = false;             // dung vong lap trong run()
+        running = false;
     }
 }
 
 bool Game::tryMove(int dx, int dy) {
-    if (!board.canPlace(*current, dx, dy)) return false;
-    current->moveBy(dx, dy);
-    return true;
+    if (current != nullptr && board.canPlace(*current, dx, dy)) {
+        current->moveBy(dx, dy);
+        return true;
+    }
+    return false;
 }
 
 void Game::handleInput() {
@@ -55,6 +64,15 @@ void Game::run() {
         renderer.draw(board, current.get());
         sleepMs(fallDelayMs);
     }
-    if (gameOver)
-        std::cout << "GAME OVER\n";
+    if (gameOver) {
+        // Ve lai bang lan cuoi de nguoi choi thay khoi bi ket o dinh
+        renderer.draw(board, current.get());
+
+        std::cout << "\n===============================\n";
+        std::cout << "          GAME OVER!           \n";
+        std::cout << "   Bang da day, khong the tiep tuc.\n";
+        std::cout << "===============================\n";
+        std::cout << "Nhan phim bat ky de thoat...";
+        readKey();
+    }
 }
