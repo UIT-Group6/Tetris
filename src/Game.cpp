@@ -47,10 +47,16 @@ bool Game::tryMove(int dx, int dy) {
 
 void Game::tryRotate() {
     current->rotate();
+    if (board.canPlace(*current, 0, 0)) return;
 
-    if (!board.canPlace(*current, 0, 0)) {
-        for (int k = 0; k < 3; k++) current->rotate();
+    // Khoi vua sinh (y = 0): xoay xong hang dau cua luoi 4x4 cham tuong tren,
+    // nen ha khoi xuong 1 o neu cho do trong. Cac vi tri khac khong doi.
+    if (current->getY() == 0 && board.canPlace(*current, 0, 1)) {
+        current->moveBy(0, 1);
+        return;
     }
+
+    for (int k = 0; k < 3; k++) current->rotate();   // van vuong: tra ve nhu cu
 }
 
 void Game::handleInput() {
