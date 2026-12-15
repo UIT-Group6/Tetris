@@ -82,6 +82,25 @@ struct GameTest {
         CHECK(g.current->filled(0, 2) && g.current->filled(3, 2), "xoay ra ngoai tuong -> hoan tac, van la I doc");
     }
 
+    static void testRotateRightAfterSpawn() {
+        std::cout << "TC-GAME-6: bam w ngay khi khoi vua sinh (y = 0) van xoay duoc\n";
+        Block* blocks[] = { new IBlock(), new TBlock(), new SBlock(), new ZBlock(), new JBlock(), new LBlock() };
+        const char* names = "ITSZJL";
+        for (int k = 0; k < 6; k++) {
+            fake::reset();
+            Game g;
+            startWith(g, blocks[k]);                   // Game giu khoi, tu giai phong
+            Block before = *g.current;                 // ban sao hinh dang truoc khi xoay
+            fake::pressAt(0, 'w'); g.handleInput();
+            bool changed = false;
+            for (int i = 0; i < Block::SIZE; i++)
+                for (int j = 0; j < Block::SIZE; j++)
+                    if (g.current->cell(i, j) != before.cell(i, j)) changed = true;
+            CHECK(changed, names[k] << ": hinh dang da xoay");
+            CHECK(g.board.canPlace(*g.current, 0, 0), names[k] << ": vi tri sau xoay hop le");
+        }
+    }
+
     static void testSpawnBlockedIsGameOver() {
         std::cout << "TC-GAME-3: vi tri sinh khoi bi chan -> gameOver = true, running = false\n";
         fake::reset();
@@ -157,6 +176,7 @@ struct GameTest {
 int main() {
     GameTest::testMoveKeys();
     GameTest::testRotateKey();
+    GameTest::testRotateRightAfterSpawn();
     GameTest::testSpawnBlockedIsGameOver();
     GameTest::testScoreTable();
     GameTest::testLevelAndSpeed();
