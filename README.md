@@ -1,16 +1,18 @@
 # Tetris
 
+[![CI](https://github.com/UIT-Group6/Tetris/actions/workflows/ci.yml/badge.svg)](https://github.com/UIT-Group6/Tetris/actions/workflows/ci.yml)
+
 Trò chơi Tetris chạy trên console, viết bằng C++. Đây là đồ án nhóm môn **SS004** (lớp SS004.G11.CN1.CNTT, UIT), do 5 sinh viên cùng thực hiện theo quy trình làm việc nhóm với Git/GitHub, Trello, Slack và LaTeX/Overleaf.
 
 ## Giới thiệu
 
 Người chơi điều khiển các khối gạch rơi xuống, xếp chúng sao cho lấp đầy một hàng ngang. Hàng đầy sẽ biến mất và các hàng phía trên rơi xuống. Trò chơi kết thúc khi các khối chất đến đỉnh màn hình.
 
-//Cách chạy test
-g++ -std=c++11 -Isrc tests/test_board.cpp src/Board.cpp src/Block.cpp -o test_board.exe
-test_board.exe
-
 ## Điều khiển
+
+**Menu chính:** `W`/`S` hoặc mũi tên Lên/Xuống để chọn, `Enter` để xác nhận (hoặc bấm thẳng `1` Chơi, `2` Hướng dẫn, `3` Thoát).
+
+**Trong lúc chơi:**
 
 | Phím | Chức năng |
 |---|---|
@@ -18,9 +20,9 @@ test_board.exe
 | `d` | Di chuyển khối sang phải |
 | `w` | Xoay khối 90° theo chiều kim đồng hồ (không xoay nếu vướng tường hoặc khối khác) |
 | `x` | Cho khối rơi nhanh xuống một ô |
-| `q` | Thoát game |
+| `q` | Dừng ván đang chơi, quay lại menu |
 
-Các phím mới (xoay khối, ...) sẽ được bổ sung vào bảng này khi chức năng hoàn thành.
+Khi thua, màn hình **GAME OVER** hiện ra; bấm phím bất kỳ để quay lại menu.
 
 ## Các khối gạch
 
@@ -28,49 +30,79 @@ Bảy loại khối chuẩn của Tetris: **I, O, T, S, Z, J, L**.
 
 ## Chức năng
 
-Đã có trong code nền:
 - [x] Vẽ khung màn hình, sinh khối ngẫu nhiên, khối rơi tự động
-- [x] Di chuyển trái/phải, kiểm tra va chạm với tường và các khối khác
-
-Đang thực hiện / dự kiến (theo phân công nhóm):
-- [ ] Xóa hàng đầy (`removeLine`)
-- [ ] Xoay khối
-- [ ] Tính điểm và level, tăng tốc độ rơi
-- [ ] Giao diện vuông vức, menu, màu sắc, âm thanh
-- [ ] Kết thúc game (game over)
-- [ ] Cấu trúc lại thành các class (`Block`, `Board`, `Game`, ...)
+- [x] Di chuyển trái/phải/xuống, kiểm tra va chạm với tường và các khối khác
+- [x] Xóa hàng đầy (1 đến 4 hàng cùng lúc, kể cả các hàng không liền nhau)
+- [x] Xoay khối (đa hình: `Block::rotate()` là hàm ảo, khối O override để không xoay)
+- [x] Tính điểm 100/300/500/800 × level; mỗi 5 hàng lên 1 level, khối rơi nhanh hơn 50ms (tối thiểu 100ms)
+- [x] Giao diện ô vuông, màu riêng cho từng loại khối, menu, màn hình hướng dẫn, âm thanh xóa hàng và thua
+- [x] Kết thúc game (game over) khi khối mới không còn chỗ xuất hiện
+- [x] Cấu trúc thành các class `Block` (7 lớp con), `Board`, `Renderer`, `Game`
 - [ ] Các tính năng sáng tạo thêm (lưu high score, ...)
 
 ## Yêu cầu hệ thống
 
-- Hệ điều hành **Windows** (code dùng `conio.h`, `system("cls")`, `_sleep`)
-- Trình biên dịch C++ (g++ / MinGW, hoặc Visual Studio)
+- Hệ điều hành **Windows** (code dùng `conio.h`, `windows.h`: `Sleep`, `Beep`, màu console)
+- Trình biên dịch **g++ (MinGW-w64)** hỗ trợ C++11 trở lên
 
 ## Cách build và chạy
 
-**Dùng g++ (MinGW):**
+Mở terminal ở thư mục gốc của repo.
 
-```bash
-g++ main.cpp -o tetris.exe
-tetris.exe
+**PowerShell / cmd:**
+
+```powershell
+g++ -std=c++11 -Isrc src/main.cpp src/Game.cpp src/Board.cpp src/Block.cpp src/Renderer.cpp -o tetris.exe
+.\tetris.exe
 ```
 
-**Dùng IDE (Code::Blocks, Dev-C++, Visual Studio):** mở `main.cpp`, biên dịch và chạy như bình thường.
+**Git Bash:**
 
-> Nếu gặp lỗi với `_sleep` hoặc `conio.h`, báo cho Tech lead trên Slack để cả nhóm thống nhất trình biên dịch.
+```bash
+g++ -std=c++11 -Isrc src/*.cpp -o tetris.exe
+./tetris.exe
+```
+
+Nên chạy trong cửa sổ console của Windows (PowerShell/cmd) để thấy màu và nghe âm thanh.
+
+## Kiểm thử
+
+Chạy toàn bộ test (Git Bash), giống hệt bước mà CI chạy mỗi lần push/PR:
+
+```bash
+bash scripts/run-tests.sh
+```
+
+Hoặc build và chạy riêng một file test (mỗi file test có `main()` riêng, không link `src/main.cpp`):
+
+```bash
+g++ -std=c++11 -Isrc tests/test_board.cpp src/Board.cpp src/Block.cpp -o test_board.exe
+./test_board.exe
+```
+
+Danh sách test case: [docs/test-cases.md](docs/test-cases.md).
 
 ## Cấu trúc thư mục
 
 ```
 Tetris/
-├── main.cpp           # mã nguồn chính
-├── README.md          # tài liệu này
-├── CONTRIBUTING.md    # quy ước làm việc nhóm
-├── LICENSE
-└── .gitignore
+├── src/
+│   ├── main.cpp           # tạo Game và gọi run()
+│   ├── Block.h/.cpp       # lớp Block và 7 lớp con I, O, T, S, Z, J, L
+│   ├── Board.h/.cpp       # lưới, tường, va chạm, xóa hàng
+│   ├── Renderer.h/.cpp    # vẽ bảng, menu, hướng dẫn
+│   ├── Game.h/.cpp        # vòng lặp game, phím, điểm, level, game over
+│   └── Platform.h         # hàm phụ thuộc Windows (phím, sleep, màu, âm thanh)
+├── tests/                 # test tự động (test_*.cpp)
+├── docs/                  # sơ đồ lớp, danh sách test case
+├── scripts/run-tests.sh   # build game và chạy toàn bộ test
+├── .github/workflows/     # CI (GitHub Actions)
+├── README.md
+├── CONTRIBUTING.md        # quy ước làm việc nhóm
+└── LICENSE
 ```
 
-Cấu trúc sẽ được mở rộng (thư mục `src/`, `docs/`, ...) khi nhóm tách code thành các module.
+Chi tiết các lớp và luồng game: [docs/class-diagram.md](docs/class-diagram.md).
 
 ## Đóng góp
 

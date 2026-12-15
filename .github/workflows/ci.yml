@@ -1,0 +1,20 @@
+# Build game va chay toan bo test moi khi push hoac mo Pull Request.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    # Game dung conio.h / windows.h nen build va test tren Windows (MinGW g++ co san tren runner).
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Phien ban compiler
+        run: g++ --version
+      - name: Build game va chay test
+        run: bash scripts/run-tests.sh
