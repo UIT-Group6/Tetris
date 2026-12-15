@@ -5,9 +5,13 @@ Tài liệu kiểm thử tự động:
 - `tests/test_board.cpp` (44/44 kiểm tra đạt)
 - `tests/test_gameplay.cpp` (18/18 kiểm tra đạt)
 - `tests/test_game.cpp` (lớp `Game`, dùng bàn phím/đồng hồ giả `tests/FakePlatform.h`)
+- `tests/test_block.cpp` (45/45 kiểm tra đạt)
 
-Cách biên dịch và chạy test:
+Cách biên dịch và chạy test (hoặc chạy tất cả bằng `bash scripts/run-tests.sh`):
 ```bash
+g++ -std=c++11 -Isrc tests/test_block.cpp src/Block.cpp src/Board.cpp -o test_block.exe
+test_block.exe
+
 g++ -std=c++11 -Isrc tests/test_board.cpp src/Board.cpp src/Block.cpp -o test_board.exe
 test_board.exe
 
@@ -79,3 +83,15 @@ Chạy bằng `tests/FakePlatform.h`: phím được "bấm" theo kịch bản v
 | TC-GAME-6 | Xoay ngay khi khối vừa sinh | Với từng khối I, T, S, Z, J, L ở vị trí sinh (`y = 0`), bấm `w`. | Khối xoay được (hạ xuống 1 ô nếu hàng đầu chạm tường trên), vị trí sau xoay hợp lệ. | Đạt (trước khi sửa: Lỗi, 6/7 khối không xoay) |
 | TC-GAME-7 | Bấm nhanh nhiều phím | Chọn "Chơi", bấm 4 lần `a` cùng lúc ở giây 0, chạy `run()`. | Cả 4 phím được xử lý trong 100ms. | Đạt (trước khi sửa: Lỗi, phím thứ 4 phải chờ 1500ms) |
 | TC-GAME-8 | Tốc độ rơi không đổi | Chọn "Chơi", không bấm phím, ghi lại thời điểm mỗi lần vẽ màn hình. | Giữa 2 lần vẽ cách nhau 0ms hoặc đúng 500ms (tốc độ level 1). | Đạt |
+
+---
+
+## 5. Xoay khối (`tests/test_block.cpp`)
+
+| ID | Tên test case | Các bước thực hiện | Kết quả mong đợi | Trạng thái |
+|---|---|---|---|---|
+| TC-ROT-1 | Xoay không làm mất/thêm ô | Với từng khối I, O, T, S, Z, J, L: gọi `rotate()` 4 lần, đếm số ô sau mỗi lần. | Số ô không đổi sau mỗi lần xoay. | Đạt |
+| TC-ROT-2 | Xoay 4 lần về hình cũ | Với từng khối: lưu hình dạng, gọi `rotate()` 4 lần. | Hình dạng giống hệt ban đầu. | Đạt |
+| TC-ROT-3 | Khối O không xoay (đa hình) | Gọi `rotate()` trên `OBlock`. | Hình dạng không đổi (`OBlock::rotate()` override). | Đạt |
+| TC-ROT-4 | Hướng xoay của I, T, L | Xoay `IBlock` 1 và 2 lần; xoay `TBlock`, `LBlock` 1 lần. | I ngang thành I dọc ở cột 2, xoay tiếp về ngang ở hàng 2; T và L xoay đúng chiều kim đồng hồ. | Đạt |
+| TC-ROT-5 | Xoay sát tường | Đặt I sát tường trái, xoay dọc rồi dịch ra cột 1, xoay tiếp. | Vị trí dọc hợp lệ; xoay về ngang thì `canPlace` trả về `false` (Game sẽ hoàn tác). | Đạt |
