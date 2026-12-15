@@ -128,11 +128,18 @@ bool Game::showMenu() {
 void Game::playLoop() {
     resetGame();
     while (running) {
-        handleInput();
-        if (!running) break;
         update();
         renderer.draw(board, current.get(), score, level);
-        if (running) sleepMs(fallDelayMs);
+
+        // Cho du fallDelayMs toi lan roi tiep theo, nhung chia thanh cac lat INPUT_POLL_MS
+        // va doc phim trong moi lat: bam nhanh nhieu phim khong bi doi tung nhip roi.
+        for (int waited = 0; running && waited < fallDelayMs; waited += INPUT_POLL_MS) {
+            if (keyPressed()) {
+                handleInput();
+                renderer.draw(board, current.get(), score, level);
+            }
+            sleepMs(INPUT_POLL_MS);
+        }
     }
 
     // Hien thi man hinh ket thuc ngay sau khi thua truoc khi quay lai Menu

@@ -36,6 +36,7 @@ private:
     static const int START_DELAY_MS  = 500;  // toc do roi o level 1
     static const int DELAY_STEP_MS   = 50;   // moi level nhanh them
     static const int MIN_DELAY_MS    = 100;  // nhanh nhat
+    static const int INPUT_POLL_MS   = 10;   // khoang doc phim trong luc cho khoi roi
 
     Board board;
     Renderer renderer;
