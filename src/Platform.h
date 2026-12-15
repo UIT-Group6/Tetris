@@ -55,6 +55,17 @@
         Beep(400, 120);
         Beep(300, 180);
     }
+
+    inline int readMenuKey() {
+        int ch = _getch();
+        if (ch == 0 || ch == 224) {
+            int ext = _getch();
+            if (ext == 72) return 'U'; // Up arrow
+            if (ext == 80) return 'D'; // Down arrow
+            return 0;
+        }
+        return ch;
+    }
 #else
     // Ban rut gon de co the bien dich/kiem tra logic tren he dieu hanh khac.
     #include <chrono>
@@ -68,4 +79,5 @@
     inline void resetColor()      {}
     inline void playClearSound(int) {}
     inline void playGameOverSound() {}
+    inline int readMenuKey()      { return 0; }
 #endif

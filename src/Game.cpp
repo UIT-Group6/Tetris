@@ -3,34 +3,51 @@
 
 #include <cstdlib>
 #include <ctime>
+#include <iostream>
 
 Game::Game()
-    : running(true), gameOver(false), fallDelayMs(START_DELAY_MS), score(0), level(1), linesCleared(0) {
+    : running(true),
+      gameOver(false),
+      fallDelayMs(START_DELAY_MS),
+      score(0),
+      level(1),
+      linesCleared(0) {
     std::srand(static_cast<unsigned>(std::time(nullptr)));
+}
+
+void Game::resetGame() {
+    board.reset();
+    running = true;
+    gameOver = false; // Dat lai trang thai chua thua khi bat dau van moi
+    fallDelayMs = START_DELAY_MS;
+    score = 0;
+    level = 1;
+    linesCleared = 0;
     spawnBlock();
 }
 
 void Game::spawnBlock() {
     current = Block::createRandom();
+
+    // Kiem tra va cham ngay khi khoi moi vua sinh ra.
+    // Neu khong the dat khoi tai vi tri mac dinh -> Tran bang -> Game Over.
     if (!board.canPlace(*current, 0, 0)) {
-        running = false;
         gameOver = true;
+        running = false;
     }
 }
 
 bool Game::tryMove(int dx, int dy) {
-    if (!board.canPlace(*current, dx, dy)) return false;
-    current->moveBy(dx, dy);
-    return true;
+    if (current != nullptr && board.canPlace(*current, dx, dy)) {
+        current->moveBy(dx, dy);
+        return true;
+    }
+    return false;
 }
 
 void Game::tryRotate() {
-    // current co kieu Block*, nhung tro toi IBlock/OBlock/...: goi rotate()
-    // se chay dung ham cua lop con (da hinh). OBlock chay ban rong.
     current->rotate();
 
-    // Xoay xong ma dung tuong hoac dung khoi khac thi xoay them 3 lan
-    // (tong 4 lan = 360 do) de tro ve hinh cu.
     if (!board.canPlace(*current, 0, 0)) {
         for (int k = 0; k < 3; k++) current->rotate();
     }
@@ -64,10 +81,9 @@ void Game::update() {
 }
 
 void Game::addScore(int cleared) {
-    // Diem theo so hang xoa cung luc; xoa nhieu hang mot luc duoc thuong.
     static const int LINE_POINTS[] = { 0, 100, 300, 500, 800 };
     if (cleared <= 0) return;
-    if (cleared > 4) cleared = 4;    // 1 khoi 4x4 xoa toi da 4 hang
+    if (cleared > 4) cleared = 4;
     score += LINE_POINTS[cleared] * level;
 }
 
@@ -81,14 +97,60 @@ void Game::addLines(int cleared) {
     fallDelayMs = delay;
 }
 
-void Game::run() {
+bool Game::showMenu() {
+    int selected = 0;
+    while (true) {
+        renderer.drawMenu(selected);
+        int key = readMenuKey();
+        if (key == 'w' || key == 'W' || key == 'U') {
+            selected = (selected + 2) % 3;
+        } else if (key == 's' || key == 'S' || key == 'D') {
+            selected = (selected + 1) % 3;
+        } else if (key == '1') {
+            return true;
+        } else if (key == '2') {
+            renderer.drawInstructions();
+            readMenuKey();
+        } else if (key == '3' || key == 'q' || key == 'Q') {
+            return false;
+        } else if (key == '\r' || key == '\n') {
+            if (selected == 0) return true;
+            if (selected == 1) {
+                renderer.drawInstructions();
+                readMenuKey();
+            } else {
+                return false;
+            }
+        }
+    }
+}
+
+void Game::playLoop() {
+    resetGame();
     while (running) {
         handleInput();
+        if (!running) break;
         update();
         renderer.draw(board, current.get(), score, level);
-        sleepMs(fallDelayMs);
+        if (running) sleepMs(fallDelayMs);
     }
+
+    // Hien thi man hinh ket thuc ngay sau khi thua truoc khi quay lai Menu
     if (gameOver) {
         playGameOverSound();
+        renderer.draw(board, current.get(), score, level);
+
+        std::cout << "\n===============================\n";
+        std::cout << "          GAME OVER!           \n";
+        std::cout << "   Bang da day, khong the tiep tuc.\n";
+        std::cout << "===============================\n";
+        std::cout << "Nhan phim bat ky de quay lai Menu...";
+        readKey();
+    }
+}
+
+void Game::run() {
+    while (showMenu()) {
+        playLoop();
     }
 }
