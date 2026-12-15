@@ -48,10 +48,16 @@ bool Game::tryMove(int dx, int dy) {
 
 void Game::tryRotate() {
     current->rotate();
+    if (board.canPlace(*current, 0, 0)) return;
 
-    if (!board.canPlace(*current, 0, 0)) {
-        for (int k = 0; k < 3; k++) current->rotate();
+    // Khoi vua sinh (y = 0): xoay xong hang dau cua luoi 4x4 cham tuong tren,
+    // nen ha khoi xuong 1 o neu cho do trong. Cac vi tri khac khong doi.
+    if (current->getY() == 0 && board.canPlace(*current, 0, 1)) {
+        current->moveBy(0, 1);
+        return;
     }
+
+    for (int k = 0; k < 3; k++) current->rotate();   // van vuong: tra ve nhu cu
 }
 
 void Game::handleInput() {
@@ -145,17 +151,25 @@ void Game::playLoop() {
     }
 
     // Hien thi man hinh ket thuc ngay sau khi thua truoc khi quay lai Menu
-    if (gameOver) {
-        playGameOverSound();
-        renderer.draw(board, current.get(), score, level);
+    if (gameOver) showGameOver();
+}
 
-        std::cout << "\n===============================\n";
-        std::cout << "          GAME OVER!           \n";
-        std::cout << "   Bang da day, khong the tiep tuc.\n";
-        std::cout << "===============================\n";
-        std::cout << "Nhan phim bat ky de quay lai Menu...";
-        readKey();
-    }
+void Game::showGameOver() {
+    playGameOverSound();
+    renderer.draw(board, current.get(), score, level);
+
+    std::cout << "\n===============================\n";
+    std::cout << "          GAME OVER!           \n";
+    std::cout << "   Bang da day, khong the tiep tuc.\n";
+    std::cout << "===============================\n";
+    std::cout << "Nhan phim bat ky de quay lai Menu...";
+    std::cout.flush();
+
+    // Nguoi choi thuong dang bam/giu phim luc thua: cho mot chut roi bo cac phim cu,
+    // neu khong readKey() doc ngay phim cu va man hinh Game Over bien mat.
+    sleepMs(GAME_OVER_PAUSE_MS);
+    flushInput();
+    readKey();
 }
 
 void Game::run() {

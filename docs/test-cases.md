@@ -70,10 +70,12 @@ Chạy bằng `tests/FakePlatform.h`: phím được "bấm" theo kịch bản v
 |---|---|---|---|---|
 | TC-GAME-1 | Phím di chuyển và thoát | Bấm lần lượt `a`, `d`, `x`, `q`, gọi `handleInput()` sau mỗi phím; lặp lại với chữ hoa `A`, `D`, `X`, `Q` (bật Caps Lock). | Khối sang trái, sang phải, rơi 1 ô; `q` đặt `running = false` nhưng `gameOver = false`. Chữ hoa cho kết quả giống chữ thường. | Đạt |
 | TC-GAME-2 | Phím xoay | Bấm `w` với khối I ở giữa bảng; rồi với khối I dọc sát tường trái. | Giữa bảng: I ngang thành I dọc. Sát tường: xoay bị hoàn tác, vẫn là I dọc. | Đạt |
-| TC-GAME-3 | Vị trí sinh khối bị chặn | Lấp đầy hàng 2, gọi `spawnBlock()`. | `gameOver = true`, `running = false`. | Đạt |
+| TC-GAME-3 | Vị trí sinh khối bị chặn | Lấp đầy hàng 1 (mọi loại khối đều có ô ở hàng 1 khi vừa sinh), gọi `spawnBlock()`. | `gameOver = true`, `running = false`. | Đạt |
 | TC-GAME-4 | Chơi đến khi thua | Chọn "Chơi" ở menu, không bấm phím nào, gọi `run()`. | Khối chất đến đỉnh, Game Over, phát âm thanh đúng 1 lần, quay lại menu rồi thoát. | Đạt |
 | TC-SCORE-1 | Bảng điểm | Gọi `addScore(1..4)` ở level 1; `addScore(4)` ở level 3; `addScore(0)`. | 100/300/500/800; 2400; không đổi. | Đạt |
 | TC-LEVEL-1 | Lên level và tốc độ rơi | Gọi `addLines` để tổng là 4, 5, 15, 115 hàng. | Level 1/500ms, level 2/450ms, level 4/350ms, tối thiểu 100ms. | Đạt |
 | TC-SCORE-2 | Xóa hàng trong `update()` | Đã xóa 4 hàng; khối I lấp đầy hàng 18; gọi `update()`. | +100 điểm (tính theo level 1 trước khi lên level 2), level 2, 450ms, có âm thanh, hàng 18 trống, sinh khối mới. | Đạt |
+| TC-GAME-5 | Phím cũ không làm mất màn hình Game Over | Thua ở giây 10, trong bộ đệm còn 2 phím `x` bấm lúc 9,99s; người chơi bấm `k` lúc 15s. Gọi `showGameOver()`. | Màn hình chờ đến phím `k`; các phím `x` cũ bị bỏ, không tràn sang menu. | Đạt (trước khi sửa: Lỗi, đọc ngay `x`) |
+| TC-GAME-6 | Xoay ngay khi khối vừa sinh | Với từng khối I, T, S, Z, J, L ở vị trí sinh (`y = 0`), bấm `w`. | Khối xoay được (hạ xuống 1 ô nếu hàng đầu chạm tường trên), vị trí sau xoay hợp lệ. | Đạt (trước khi sửa: Lỗi, 6/7 khối không xoay) |
 | TC-GAME-7 | Bấm nhanh nhiều phím | Chọn "Chơi", bấm 4 lần `a` cùng lúc ở giây 0, chạy `run()`. | Cả 4 phím được xử lý trong 100ms. | Đạt (trước khi sửa: Lỗi, phím thứ 4 phải chờ 1500ms) |
 | TC-GAME-8 | Tốc độ rơi không đổi | Chọn "Chơi", không bấm phím, ghi lại thời điểm mỗi lần vẽ màn hình. | Giữa 2 lần vẽ cách nhau 0ms hoặc đúng 500ms (tốc độ level 1). | Đạt |

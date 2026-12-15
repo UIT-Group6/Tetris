@@ -92,12 +92,32 @@ struct GameTest {
         CHECK(g.current->filled(0, 2) && g.current->filled(3, 2), "xoay ra ngoai tuong -> hoan tac, van la I doc");
     }
 
+    static void testRotateRightAfterSpawn() {
+        std::cout << "TC-GAME-6: bam w ngay khi khoi vua sinh (y = 0) van xoay duoc\n";
+        Block* blocks[] = { new IBlock(), new TBlock(), new SBlock(), new ZBlock(), new JBlock(), new LBlock() };
+        const char* names = "ITSZJL";
+        for (int k = 0; k < 6; k++) {
+            fake::reset();
+            Game g;
+            startWith(g, blocks[k]);                   // Game giu khoi, tu giai phong
+            Block before = *g.current;                 // ban sao hinh dang truoc khi xoay
+            fake::pressAt(0, 'w'); g.handleInput();
+            bool changed = false;
+            for (int i = 0; i < Block::SIZE; i++)
+                for (int j = 0; j < Block::SIZE; j++)
+                    if (g.current->cell(i, j) != before.cell(i, j)) changed = true;
+            CHECK(changed, names[k] << ": hinh dang da xoay");
+            CHECK(g.board.canPlace(*g.current, 0, 0), names[k] << ": vi tri sau xoay hop le");
+        }
+    }
+
     static void testSpawnBlockedIsGameOver() {
         std::cout << "TC-GAME-3: vi tri sinh khoi bi chan -> gameOver = true, running = false\n";
         fake::reset();
         Game g;
         g.resetGame();
-        for (int c = 1; c < Board::WIDTH - 1; c++) setCell(g.board, 2, c);
+        // Lap day hang 1: ca 7 loai khoi deu co o o hang 1 khi vua sinh (khoi I chi chiem hang 1).
+        for (int c = 1; c < Board::WIDTH - 1; c++) setCell(g.board, 1, c);
         g.spawnBlock();
         CHECK(g.gameOver, "gameOver = true");
         CHECK(!g.running, "running = false");
@@ -148,6 +168,24 @@ struct GameTest {
         CHECK(fake::state().clearSounds == 1, "phat am thanh xoa hang");
         CHECK(g.board.at(18, 1) == ' ', "hang 18 da duoc xoa");
         CHECK(g.current != nullptr && g.current->getY() == 0, "sinh khoi moi o dinh");
+    }
+
+    static void testGameOverIgnoresBufferedKeys() {
+        std::cout << "TC-GAME-5: phim bam truoc luc thua khong duoc lam mat man hinh Game Over\n";
+        fake::reset();
+        Game g;
+        g.resetGame();
+        fake::state().clockMs = 10000;                 // thua o giay thu 10
+        fake::pressAt(9990, 'x');                      // nguoi choi dang giu 'x' -> phim con trong bo dem
+        fake::pressAt(9995, 'x');
+        fake::pressAt(15000, 'k');                     // phim bam sau khi da doc man hinh Game Over
+        {
+            MuteCout mute;
+            g.showGameOver();
+        }
+        const std::vector<std::pair<long, int>>& log = fake::state().readLog;
+        CHECK(!log.empty() && log.back().second == 'k', "man hinh Game Over cho phim bam SAU khi thua ('k'), khong lay 'x' cu");
+        CHECK(fake::state().pending.empty(), "phim cu khong con sot lai de tran sang menu");
     }
 
     static void testFullGameEndsWithGameOver() {
@@ -207,10 +245,12 @@ struct GameTest {
 int main() {
     GameTest::testMoveKeys();
     GameTest::testRotateKey();
+    GameTest::testRotateRightAfterSpawn();
     GameTest::testSpawnBlockedIsGameOver();
     GameTest::testScoreTable();
     GameTest::testLevelAndSpeed();
     GameTest::testUpdateClearsLineAndScores();
+    GameTest::testGameOverIgnoresBufferedKeys();
     GameTest::testFullGameEndsWithGameOver();
     GameTest::testQuickKeysAreNotDelayed();
     GameTest::testFallSpeedUnchanged();

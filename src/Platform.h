@@ -16,6 +16,7 @@
 
     inline bool keyPressed()      { return _kbhit() != 0; }
     inline char readKey()         { return static_cast<char>(_getch()); }
+    inline void flushInput()      { while (_kbhit()) _getch(); }   // bo cac phim con trong bo dem
     inline void sleepMs(int ms)   { Sleep(ms); }
     inline void clearScreen()     { std::system("cls"); }
 
@@ -76,6 +77,7 @@
 
     inline bool keyPressed()      { return false; }
     inline char readKey()         { return 0; }
+    inline void flushInput()      {}
     inline void sleepMs(int ms)   { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
     inline void clearScreen()     { std::system("clear"); }
     inline void setColorForSymbol(char) {}
