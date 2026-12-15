@@ -6,12 +6,17 @@ Trò chơi Tetris chạy trên console, viết bằng C++. Đây là đồ án n
 
 Người chơi điều khiển các khối gạch rơi xuống, xếp chúng sao cho lấp đầy một hàng ngang. Hàng đầy sẽ biến mất và các hàng phía trên rơi xuống. Trò chơi kết thúc khi các khối chất đến đỉnh màn hình.
 
+//Cách chạy test
+g++ -std=c++11 -Isrc tests/test_board.cpp src/Board.cpp src/Block.cpp -o test_board.exe
+test_board.exe
+
 ## Điều khiển
 
 | Phím | Chức năng |
 |---|---|
 | `a` | Di chuyển khối sang trái |
 | `d` | Di chuyển khối sang phải |
+| `w` | Xoay khối 90° theo chiều kim đồng hồ (không xoay nếu vướng tường hoặc khối khác) |
 | `x` | Cho khối rơi nhanh xuống một ô |
 | `q` | Thoát game |
 

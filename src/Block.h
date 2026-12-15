@@ -11,8 +11,8 @@ public:
     Block(char symbol, int startX = 5, int startY = 0);
     virtual ~Block() = default;
 
-    // TODO (TV4 - Tin, branch feature/rotate-block):
-    // xoay khoi 90 do. Moi lop con override khi can (khoi O khong doi).
+    // Xoay khoi 90 do theo chieu kim dong ho. Ham ao (virtual): lop con
+    // override khi can cach xoay rieng (khoi O khong xoay).
     virtual void rotate();
 
     bool filled(int row, int col) const { return shape[row][col] != ' '; }
@@ -38,7 +38,7 @@ protected:
 };
 
 class IBlock : public Block { public: IBlock(); };
-class OBlock : public Block { public: OBlock(); };
+class OBlock : public Block { public: OBlock(); void rotate() override; };
 class TBlock : public Block { public: TBlock(); };
 class SBlock : public Block { public: SBlock(); };
 class ZBlock : public Block { public: ZBlock(); };

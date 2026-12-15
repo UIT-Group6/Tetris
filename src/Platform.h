@@ -15,6 +15,17 @@
     inline char readKey()         { return static_cast<char>(_getch()); }
     inline void sleepMs(int ms)   { Sleep(ms); }
     inline void clearScreen()     { std::system("cls"); }
+
+    inline int readMenuKey() {
+        int ch = _getch();
+        if (ch == 0 || ch == 224) {
+            int ext = _getch();
+            if (ext == 72) return 'U'; // Up arrow
+            if (ext == 80) return 'D'; // Down arrow
+            return 0;
+        }
+        return ch;
+    }
 #else
     // Ban rut gon de co the bien dich/kiem tra logic tren he dieu hanh khac.
     #include <chrono>
@@ -24,4 +35,5 @@
     inline char readKey()         { return 0; }
     inline void sleepMs(int ms)   { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
     inline void clearScreen()     { std::system("clear"); }
+    inline int readMenuKey()      { return 0; }
 #endif

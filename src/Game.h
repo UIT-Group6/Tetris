@@ -13,10 +13,27 @@ public:
     void run();                      // vong lap chinh, ket thuc khi nhan 'q'
 
 private:
+    bool showMenu();                 // tra ve true neu chon Choi, false neu chon Thoat
+    void resetGame();                // khoi tao lai trang thai cho van choi moi
+    void playLoop();                 // vong lap choi game
     void spawnBlock();
     void handleInput();
     void update();                   // khoi roi 1 o, xu ly khi cham day
     bool tryMove(int dx, int dy);
+    void tryRotate();                // xoay khoi, neu bi vuong thi tra ve nhu cu
+
+    // Cong diem khi xoa 'cleared' hang cung luc:
+    // 1/2/3/4 hang = 100/300/500/800 diem, nhan voi level.
+    void addScore(int cleared);
+
+    // Cong so hang da xoa; moi LINES_PER_LEVEL hang len 1 level,
+    // moi level roi nhanh hon (giam fallDelayMs).
+    void addLines(int cleared);
+
+    static const int LINES_PER_LEVEL = 5;    // so hang can xoa de len 1 level
+    static const int START_DELAY_MS  = 500;  // toc do roi o level 1
+    static const int DELAY_STEP_MS   = 50;   // moi level nhanh them
+    static const int MIN_DELAY_MS    = 100;  // nhanh nhat
 
     Board board;
     Renderer renderer;
@@ -26,7 +43,7 @@ private:
     bool gameOver;                   // true khi khoi moi khong con cho dat
     int  fallDelayMs;                // thoi gian giua 2 lan roi
 
-    // TODO (TV4 - Tin): diem, level, tang toc do (feature/score-level).
     int score;
     int level;
+    int linesCleared;                // tong so hang da xoa tu dau game
 };
