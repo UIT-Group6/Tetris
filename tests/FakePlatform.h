@@ -40,6 +40,10 @@ inline bool keyPressed() {
 }
 inline char readKey()                  { return static_cast<char>(fake::nextKey()); }
 inline int  readMenuKey()              { int k = fake::nextKey(); return k ? k : '3'; }  // het kich ban -> Thoat
+inline void flushInput() {                     // bo cac phim da bam tinh den hien tai
+    fake::State& s = fake::state();
+    while (!s.pending.empty() && s.pending.front().first <= s.clockMs) s.pending.pop_front();
+}
 inline void sleepMs(int ms)            { fake::state().clockMs += ms; }
 inline void clearScreen()              {}
 inline void setColorForSymbol(char)    {}

@@ -106,7 +106,8 @@ struct GameTest {
         fake::reset();
         Game g;
         g.resetGame();
-        for (int c = 1; c < Board::WIDTH - 1; c++) setCell(g.board, 2, c);
+        // Lap day hang 1: ca 7 loai khoi deu co o o hang 1 khi vua sinh (khoi I chi chiem hang 1).
+        for (int c = 1; c < Board::WIDTH - 1; c++) setCell(g.board, 1, c);
         g.spawnBlock();
         CHECK(g.gameOver, "gameOver = true");
         CHECK(!g.running, "running = false");
@@ -159,6 +160,24 @@ struct GameTest {
         CHECK(g.current != nullptr && g.current->getY() == 0, "sinh khoi moi o dinh");
     }
 
+    static void testGameOverIgnoresBufferedKeys() {
+        std::cout << "TC-GAME-5: phim bam truoc luc thua khong duoc lam mat man hinh Game Over\n";
+        fake::reset();
+        Game g;
+        g.resetGame();
+        fake::state().clockMs = 10000;                 // thua o giay thu 10
+        fake::pressAt(9990, 'x');                      // nguoi choi dang giu 'x' -> phim con trong bo dem
+        fake::pressAt(9995, 'x');
+        fake::pressAt(15000, 'k');                     // phim bam sau khi da doc man hinh Game Over
+        {
+            MuteCout mute;
+            g.showGameOver();
+        }
+        const std::vector<std::pair<long, int>>& log = fake::state().readLog;
+        CHECK(!log.empty() && log.back().second == 'k', "man hinh Game Over cho phim bam SAU khi thua ('k'), khong lay 'x' cu");
+        CHECK(fake::state().pending.empty(), "phim cu khong con sot lai de tran sang menu");
+    }
+
     static void testFullGameEndsWithGameOver() {
         std::cout << "TC-GAME-4: choi khong bam phim -> khoi chat dong toi dinh -> Game Over -> ve menu\n";
         fake::reset();
@@ -181,6 +200,7 @@ int main() {
     GameTest::testScoreTable();
     GameTest::testLevelAndSpeed();
     GameTest::testUpdateClearsLineAndScores();
+    GameTest::testGameOverIgnoresBufferedKeys();
     GameTest::testFullGameEndsWithGameOver();
 
     std::cout << "\nKet qua: " << (checks - failures) << "/" << checks << " kiem tra dat";
