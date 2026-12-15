@@ -1,0 +1,10 @@
+# .mailmap - gop cac danh tinh commit cua cung mot nguoi (theo MSSV) de
+# `git shortlog -sne` dem dung so commit tung thanh vien. Khong sua lich su commit.
+# Dang: Ten chuan <email chuan> <email trong commit>
+Nguyễn Mạnh Cường (26730092) <110843722+lucene-nguyen@users.noreply.github.com> <110843722+lucene-nguyen@users.noreply.github.com>
+Nguyễn Mạnh Cường (26730092) <110843722+lucene-nguyen@users.noreply.github.com> <manhcuongmvc@gmail.com>
+Nguyễn Đức Hoàng Phương (26730124) <26730124@ms.uit.edu.vn> <26730124@ms.uit.edu.vn>
+Trương Thanh Thảo (26730131) <26730131@ms.uit.edu.vn> <26730131@ms.uit.edu.vn>
+Nguyễn Trung Tín (26730138) <26730138@ms.uit.edu.vn> <26730138@ms.uit.edu.vn>
+Nguyễn Trung Tín (26730138) <26730138@ms.uit.edu.vn> <tinworknguyen@gmail.com>
+Đặng Lâm Triết (26730141) <26730141@ms.uit.edu.vn> <26730141@ms.uit.edu.vn>
