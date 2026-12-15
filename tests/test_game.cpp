@@ -63,6 +63,16 @@ struct GameTest {
         CHECK(g.current->getY() == y0 + 1, "khong co phim: khoi dung yen");
         fake::pressAt(0, 'q'); g.handleInput();
         CHECK(!g.running && !g.gameOver, "q: dung van choi nhung khong tinh la thua");
+
+        startWith(g, new OBlock());                    // bat Caps Lock: A/D/X/Q
+        fake::pressAt(0, 'A'); g.handleInput();
+        CHECK(g.current->getX() == x0 - 1, "A (chu hoa): sang trai 1 o");
+        fake::pressAt(0, 'D'); g.handleInput();
+        CHECK(g.current->getX() == x0, "D (chu hoa): sang phai 1 o");
+        fake::pressAt(0, 'X'); g.handleInput();
+        CHECK(g.current->getY() == y0 + 1, "X (chu hoa): roi xuong 1 o");
+        fake::pressAt(0, 'Q'); g.handleInput();
+        CHECK(!g.running, "Q (chu hoa): dung van choi");
     }
 
     static void testRotateKey() {

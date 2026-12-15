@@ -68,7 +68,7 @@ Chạy bằng `tests/FakePlatform.h`: phím được "bấm" theo kịch bản v
 
 | ID | Tên test case | Các bước thực hiện | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|
-| TC-GAME-1 | Phím di chuyển và thoát | Bấm lần lượt `a`, `d`, `x`, `q`, gọi `handleInput()` sau mỗi phím. | Khối sang trái, sang phải, rơi 1 ô; `q` đặt `running = false` nhưng `gameOver = false`. | Đạt |
+| TC-GAME-1 | Phím di chuyển và thoát | Bấm lần lượt `a`, `d`, `x`, `q`, gọi `handleInput()` sau mỗi phím; lặp lại với chữ hoa `A`, `D`, `X`, `Q` (bật Caps Lock). | Khối sang trái, sang phải, rơi 1 ô; `q` đặt `running = false` nhưng `gameOver = false`. Chữ hoa cho kết quả giống chữ thường. | Đạt |
 | TC-GAME-2 | Phím xoay | Bấm `w` với khối I ở giữa bảng; rồi với khối I dọc sát tường trái. | Giữa bảng: I ngang thành I dọc. Sát tường: xoay bị hoàn tác, vẫn là I dọc. | Đạt |
 | TC-GAME-3 | Vị trí sinh khối bị chặn | Lấp đầy hàng 2, gọi `spawnBlock()`. | `gameOver = true`, `running = false`. | Đạt |
 | TC-GAME-4 | Chơi đến khi thua | Chọn "Chơi" ở menu, không bấm phím nào, gọi `run()`. | Khối chất đến đỉnh, Game Over, phát âm thanh đúng 1 lần, quay lại menu rồi thoát. | Đạt |

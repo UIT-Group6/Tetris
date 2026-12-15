@@ -1,6 +1,7 @@
 #include "Game.h"
 #include "Platform.h"
 
+#include <cctype>
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
@@ -55,7 +56,8 @@ void Game::tryRotate() {
 
 void Game::handleInput() {
     if (!keyPressed()) return;
-    char c = readKey();
+    // Nhan ca chu hoa (bat Caps Lock) giong nhu menu dang nhan W/S.
+    char c = static_cast<char>(std::tolower(static_cast<unsigned char>(readKey())));
     switch (c) {
         case 'a': tryMove(-1, 0); break;
         case 'd': tryMove(1, 0);  break;
