@@ -87,7 +87,8 @@ struct GameTest {
         fake::reset();
         Game g;
         g.resetGame();
-        for (int c = 1; c < Board::WIDTH - 1; c++) setCell(g.board, 2, c);
+        // Lap day hang 1: ca 7 loai khoi deu co o o hang 1 khi vua sinh (khoi I chi chiem hang 1).
+        for (int c = 1; c < Board::WIDTH - 1; c++) setCell(g.board, 1, c);
         g.spawnBlock();
         CHECK(g.gameOver, "gameOver = true");
         CHECK(!g.running, "running = false");
