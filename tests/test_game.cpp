@@ -152,6 +152,46 @@ struct GameTest {
         CHECK(g.gameOver, "van choi ket thuc vi thua");
         CHECK(fake::state().gameOverSounds == 1, "phat am thanh Game Over dung 1 lan");
     }
+
+    static void testQuickKeysAreNotDelayed() {
+        std::cout << "TC-GAME-7: bam nhanh 4 lan 'a' -> ca 4 phim duoc xu ly ngay, khong doi tung nhip roi\n";
+        fake::reset();
+        fake::pressAt(0, '1');                         // menu: chon Choi
+        for (int i = 0; i < 4; i++) fake::pressAt(0, 'a');
+        Game g;
+        {
+            MuteCout mute;
+            g.run();
+        }
+        int handled = 0;
+        long lastTime = 0;
+        const std::vector<std::pair<long, int>>& log = fake::state().readLog;
+        for (size_t i = 0; i < log.size(); i++)
+            if (log[i].second == 'a') { handled++; lastTime = log[i].first; }
+        CHECK(handled == 4, "doc du 4 phim 'a'");
+        CHECK(lastTime < 100, "phim 'a' thu 4 duoc xu ly trong 100ms (thuc te: " << lastTime << "ms)");
+    }
+
+    static void testFallSpeedUnchanged() {
+        std::cout << "TC-GAME-8: khong bam phim -> man hinh ve lai dung moi 500ms (toc do roi level 1)\n";
+        fake::reset();
+        fake::pressAt(0, '1');
+        Game g;
+        {
+            MuteCout mute;
+            g.run();
+        }
+        const std::vector<long>& t = fake::state().screenClears;
+        int falls = 0;
+        bool onlyFallSteps = true;
+        for (size_t i = 1; i < t.size(); i++) {
+            long gap = t[i] - t[i - 1];
+            if (gap == 500) falls++;
+            else if (gap != 0) onlyFallSteps = false;
+        }
+        CHECK(falls > 10, "khoi roi nhieu nhip truoc khi thua");
+        CHECK(onlyFallSteps, "giua 2 lan ve chi cach 0ms hoac dung 500ms");
+    }
 };
 
 int main() {
@@ -162,6 +202,8 @@ int main() {
     GameTest::testLevelAndSpeed();
     GameTest::testUpdateClearsLineAndScores();
     GameTest::testFullGameEndsWithGameOver();
+    GameTest::testQuickKeysAreNotDelayed();
+    GameTest::testFallSpeedUnchanged();
 
     std::cout << "\nKet qua: " << (checks - failures) << "/" << checks << " kiem tra dat";
     std::cout << (failures == 0 ? "  -> TAT CA DAT\n" : "  -> CO LOI\n");
