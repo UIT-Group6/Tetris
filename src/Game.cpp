@@ -72,8 +72,11 @@ void Game::update() {
     // Khoi cham day: ghi vao bang, xoa hang day, sinh khoi moi.
     board.place(*current);
     int cleared = board.clearFullLines();
-    addScore(cleared);
-    addLines(cleared);
+    if (cleared > 0) {
+        playClearSound(cleared);
+    }
+    addScore(cleared);               // tinh diem theo level hien tai
+    addLines(cleared);               // roi moi xet len level
     spawnBlock();
 }
 
@@ -134,6 +137,7 @@ void Game::playLoop() {
 
     // Hien thi man hinh ket thuc ngay sau khi thua truoc khi quay lai Menu
     if (gameOver) {
+        playGameOverSound();
         renderer.draw(board, current.get(), score, level);
 
         std::cout << "\n===============================\n";

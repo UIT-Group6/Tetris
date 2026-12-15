@@ -25,7 +25,9 @@ void Renderer::draw(const Board& board, const Block* current, int score, int lev
     for (int i = 0; i < Board::HEIGHT; i++) {
         for (int j = 0; j < Board::WIDTH; j++) {
             char ch = screen[i][j];
+            setColorForSymbol(ch);   // ' ' roi vao default -> giu mau mac dinh
             std::cout << ch << ch;
+            resetColor();
         }
         std::cout << '\n';
     }
