@@ -1,6 +1,5 @@
 // tests/test_block.cpp - kiem thu Block::rotate() (xoay khoi 90 do theo chieu kim dong ho).
 // Chi dung ham public cua Block va Board.
-// Chi bien dich duoc sau khi PR "xoay khoi" (feature/rotate-block) da duoc merge vao main.
 //
 // Bien dich va chay (o thu muc goc cua repo):
 //   g++ -std=c++11 -Isrc tests/test_block.cpp src/Block.cpp src/Board.cpp -o test_block.exe

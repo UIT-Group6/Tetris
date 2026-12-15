@@ -4,9 +4,13 @@ Người thực hiện: **Trương Thanh Thảo** (TV5 - UI/QA, MSSV: 26730131)
 Tài liệu kiểm thử tự động:
 - `tests/test_board.cpp` (44/44 kiểm tra đạt)
 - `tests/test_gameplay.cpp` (18/18 kiểm tra đạt)
+- `tests/test_block.cpp` (45/45 kiểm tra đạt)
 
-Cách biên dịch và chạy test:
+Cách biên dịch và chạy test (hoặc chạy tất cả bằng `bash scripts/run-tests.sh`):
 ```bash
+g++ -std=c++11 -Isrc tests/test_block.cpp src/Block.cpp src/Board.cpp -o test_block.exe
+test_block.exe
+
 g++ -std=c++11 -Isrc tests/test_board.cpp src/Board.cpp src/Block.cpp -o test_board.exe
 test_board.exe
 
@@ -55,3 +59,15 @@ test_gameplay.exe
 |---|---|---|---|---|---|
 | TC-GO-1 | Game over khi vị trí spawn bị chặn | 1. Đặt một ô `'X'` tại `(row=1, col=6)` ngay vùng sinh khối mặc định.<br>2. Sinh khối `OBlock` tại vị trí mặc định `(5, 0)` và kiểm tra `board.canPlace(o, 0, 0)`. | `canPlace(o, 0, 0)` trả về `false` -> `Game::spawnBlock()` đặt `running = false`, `gameOver = true`, phát âm thanh và hiện màn hình Game Over. | `canPlace(o, 0, 0) == false`. | Đạt |
 | TC-GO-2 | Game over khi cột giữa chất đầy tới đỉnh | 1. Điền các ô `'X'` dọc cột 6 từ hàng `1` đến `HEIGHT - 2`.<br>2. Sinh khối `IBlock` tại vị trí mặc định `(5, 0)` và kiểm tra `board.canPlace(iBlock, 0, 0)`. | `canPlace(iBlock, 0, 0)` trả về `false` -> kích hoạt Game Over. | `canPlace(iBlock, 0, 0) == false`. | Đạt |
+
+---
+
+## 5. Xoay khối (`tests/test_block.cpp`)
+
+| ID | Tên test case | Các bước thực hiện | Kết quả mong đợi | Trạng thái |
+|---|---|---|---|---|
+| TC-ROT-1 | Xoay không làm mất/thêm ô | Với từng khối I, O, T, S, Z, J, L: gọi `rotate()` 4 lần, đếm số ô sau mỗi lần. | Số ô không đổi sau mỗi lần xoay. | Đạt |
+| TC-ROT-2 | Xoay 4 lần về hình cũ | Với từng khối: lưu hình dạng, gọi `rotate()` 4 lần. | Hình dạng giống hệt ban đầu. | Đạt |
+| TC-ROT-3 | Khối O không xoay (đa hình) | Gọi `rotate()` trên `OBlock`. | Hình dạng không đổi (`OBlock::rotate()` override). | Đạt |
+| TC-ROT-4 | Hướng xoay của I, T, L | Xoay `IBlock` 1 và 2 lần; xoay `TBlock`, `LBlock` 1 lần. | I ngang thành I dọc ở cột 2, xoay tiếp về ngang ở hàng 2; T và L xoay đúng chiều kim đồng hồ. | Đạt |
+| TC-ROT-5 | Xoay sát tường | Đặt I sát tường trái, xoay dọc rồi dịch ra cột 1, xoay tiếp. | Vị trí dọc hợp lệ; xoay về ngang thì `canPlace` trả về `false` (Game sẽ hoàn tác). | Đạt |

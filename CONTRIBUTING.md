@@ -97,24 +97,26 @@ git push origin feature/ten-viec
 
 (Đây là gợi ý, nhóm có thể điều chỉnh. Mỗi việc nên có thẻ Trello hoặc Issue tương ứng.)
 
-## 8. Cấu trúc thư mục dự kiến
+## 8. Cấu trúc thư mục
 
 ```
 Tetris/
 ├── README.md
 ├── CONTRIBUTING.md
 ├── .gitignore
-├── docs/            # sơ đồ lớp, tài liệu kỹ thuật
+├── docs/            # sơ đồ lớp, danh sách test case
 ├── src/
 │   ├── main.cpp
 │   ├── Block.h / Block.cpp
 │   ├── Board.h / Board.cpp
 │   ├── Game.h / Game.cpp
-│   └── Renderer.h / Renderer.cpp
-└── report/          # file LaTeX (hoặc link Overleaf)
+│   ├── Renderer.h / Renderer.cpp
+│   └── Platform.h
+├── tests/           # test tự động test_*.cpp
+└── scripts/         # run-tests.sh
 ```
 
-Giai đoạn đầu có thể giữ code trong `main.cpp`; Tech lead sẽ thông báo khi tách module.
+Báo cáo LaTeX được viết trên Overleaf.
 
 ## 9. Chỉ tiêu của đồ án (cả nhóm cùng theo dõi)
 
@@ -127,6 +129,12 @@ Hạn nộp báo cáo và slide: **8:00 sáng 16/12/2026**.
 
 ## 10. Biên dịch
 
-Cả nhóm dùng **một trình biên dịch chung** (cập nhật tên IDE/compiler vào đây sau khi thống nhất): `...`
+Cả nhóm dùng **một trình biên dịch chung**: **g++ (MinGW-w64)**, chuẩn **C++11** (`-std=c++11`). CI trên GitHub Actions cũng build bằng MinGW g++ trên Windows.
 
-Lưu ý: code nền dùng `conio.h` và `_sleep` nên chỉ chạy trên Windows.
+Lưu ý: code dùng `conio.h` và `windows.h` (qua `src/Platform.h`) nên chỉ chạy trên Windows.
+
+Trước khi mở PR, chạy toàn bộ test bằng Git Bash và đảm bảo tất cả đều đạt:
+
+```bash
+bash scripts/run-tests.sh
+```
