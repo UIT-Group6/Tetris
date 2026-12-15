@@ -86,7 +86,7 @@ Chạy bằng `tests/FakePlatform.h`: phím được "bấm" theo kịch bản v
 
 ---
 
-## 5. Xoay khối (`tests/test_block.cpp`)
+## 6. Xoay khối (`tests/test_block.cpp`)
 
 | ID | Tên test case | Các bước thực hiện | Kết quả mong đợi | Trạng thái |
 |---|---|---|---|---|

@@ -65,6 +65,7 @@ classDiagram
         +run() void
         -showMenu() bool
         -playLoop() void
+        -showGameOver() void
         -resetGame() void
         -spawnBlock() void
         -handleInput() void
@@ -93,7 +94,7 @@ classDiagram
 | `Board.h/.cpp` | Lưới ô, khung tường, kiểm tra va chạm, ghi khối vào bảng, xóa hàng đầy | Không vẽ, không nhận phím |
 | `Renderer.h/.cpp` | Vẽ bảng, khối đang rơi, điểm, level; vẽ menu và màn hình hướng dẫn | Không chứa luật chơi |
 | `Game.h/.cpp` | Menu, vòng lặp game, nhận phím, điều khiển khối rơi, điểm, level, game over | Không tự vẽ, không tự kiểm tra va chạm |
-| `Platform.h` | Các hàm phụ thuộc Windows: phím (`_kbhit`, `_getch`), `Sleep`, `cls`, màu console, âm thanh `Beep` | |
+| `Platform.h` | Các hàm phụ thuộc Windows: phím (`_kbhit`, `_getch`, `flushInput`), `Sleep`, `cls`, màu console, âm thanh `Beep`. Khi test, `-DTETRIS_FAKE_PLATFORM` thay bằng `tests/FakePlatform.h` | |
 | `main.cpp` | Tạo `Game` và gọi `run()` | |
 
 Quy tắc phụ thuộc: `Game` gọi `Board` và `Renderer`; `Board` và `Renderer` chỉ biết `Block`; `Block` không phụ thuộc module nào khác. Chỉ `Platform.h` được include `<conio.h>` / `<windows.h>`.
@@ -102,11 +103,11 @@ Quy tắc phụ thuộc: `Game` gọi `Board` và `Renderer`; `Board` và `Rende
 
 1. `Game::run()` lặp: `showMenu()` (Chơi / Hướng dẫn / Thoát); chọn Chơi thì gọi `playLoop()`.
 2. `playLoop()` gọi `resetGame()` (xóa bảng, điểm 0, level 1, sinh khối đầu tiên) rồi lặp đến khi `running = false`:
-   - `handleInput()` đọc phím `a`, `d`, `x` (gọi `tryMove`), `w` (gọi `tryRotate`), `q` (dừng ván).
    - `update()` cho khối rơi một ô; nếu chạm đáy thì `Board::place`, `Board::clearFullLines`, `addScore`, `addLines`, rồi `spawnBlock()`.
    - `Renderer::draw()` vẽ lại màn hình.
-   - Chờ `fallDelayMs` (giảm dần theo level).
-3. `spawnBlock()` không đặt được khối mới thì `gameOver = true`, `running = false`; `playLoop()` hiện màn hình GAME OVER, chờ một phím rồi quay về menu.
+   - Chờ `fallDelayMs` (giảm dần theo level) **trước lần rơi tiếp theo**, nhưng chia thành các lát `INPUT_POLL_MS` (10ms). Mỗi lát, nếu có phím thì `handleInput()` xử lý ngay rồi vẽ lại. Nhờ vậy bấm nhanh nhiều phím không phải chờ từng nhịp rơi, mà tổng thời gian giữa 2 lần rơi vẫn đúng bằng `fallDelayMs`.
+   - `handleInput()` đọc phím `a`, `d`, `x` (gọi `tryMove`), `w` (gọi `tryRotate`), `q` (dừng ván); nhận cả chữ hoa khi bật Caps Lock. `tryRotate()` hoàn tác nếu xoay bị vướng; riêng khối vừa sinh (`y = 0`) được hạ xuống 1 ô để xoay.
+3. `spawnBlock()` không đặt được khối mới thì `gameOver = true`, `running = false`. `playLoop()` gọi `showGameOver()`: phát âm thanh, vẽ bảng và chữ GAME OVER, dừng `GAME_OVER_PAUSE_MS` (500ms), `flushInput()` bỏ các phím người chơi bấm từ trước, rồi mới chờ một phím để quay về menu.
 
 ## Phân công code
 
@@ -114,7 +115,7 @@ Quy tắc phụ thuộc: `Game` gọi `Board` và `Renderer`; `Board` và `Rende
 |---|---|---|---|
 | Xoay khối | Tín (TV4) | `Block.cpp`, các lớp con; `Game.cpp` (phím xoay) | `Block::rotate`, `OBlock::rotate`, `Game::tryRotate` |
 | Điểm, level, tăng tốc | Tín (TV4) | `Game.cpp` | `Game::addScore`, `Game::addLines` |
-| Game over | Tín (TV4), Phương (TV2) | `Game.cpp` | `Game::spawnBlock`, `Game::playLoop` |
+| Game over | Tín (TV4), Phương (TV2) | `Game.cpp` | `Game::spawnBlock`, `Game::playLoop`, `Game::showGameOver` |
 | Giao diện vuông, màu, menu, hiển thị điểm | Thảo (TV5) | `Renderer.cpp`, `Game.cpp` (menu) | `Renderer::draw`, `Renderer::drawMenu`, `Game::showMenu` |
 | Âm thanh | Thảo (TV5) | `Platform.h`, `Game.cpp` | `playClearSound`, `playGameOverSound` |
 
