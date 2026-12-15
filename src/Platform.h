@@ -4,7 +4,10 @@
 
 #include <cstdlib>
 
-#ifdef _WIN32
+#if defined(TETRIS_FAKE_PLATFORM)
+    // Chi dung khi kiem thu: ban phim va dong ho gia lap (xem tests/FakePlatform.h).
+    #include "../tests/FakePlatform.h"
+#elif defined(_WIN32)
     #ifndef NOMINMAX
         #define NOMINMAX
     #endif
