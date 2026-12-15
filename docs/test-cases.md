@@ -75,3 +75,4 @@ Chạy bằng `tests/FakePlatform.h`: phím được "bấm" theo kịch bản v
 | TC-SCORE-1 | Bảng điểm | Gọi `addScore(1..4)` ở level 1; `addScore(4)` ở level 3; `addScore(0)`. | 100/300/500/800; 2400; không đổi. | Đạt |
 | TC-LEVEL-1 | Lên level và tốc độ rơi | Gọi `addLines` để tổng là 4, 5, 15, 115 hàng. | Level 1/500ms, level 2/450ms, level 4/350ms, tối thiểu 100ms. | Đạt |
 | TC-SCORE-2 | Xóa hàng trong `update()` | Đã xóa 4 hàng; khối I lấp đầy hàng 18; gọi `update()`. | +100 điểm (tính theo level 1 trước khi lên level 2), level 2, 450ms, có âm thanh, hàng 18 trống, sinh khối mới. | Đạt |
+| TC-GAME-5 | Phím cũ không làm mất màn hình Game Over | Thua ở giây 10, trong bộ đệm còn 2 phím `x` bấm lúc 9,99s; người chơi bấm `k` lúc 15s. Gọi `showGameOver()`. | Màn hình chờ đến phím `k`; các phím `x` cũ bị bỏ, không tràn sang menu. | Đạt (trước khi sửa: Lỗi, đọc ngay `x`) |

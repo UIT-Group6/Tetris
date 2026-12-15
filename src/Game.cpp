@@ -136,17 +136,25 @@ void Game::playLoop() {
     }
 
     // Hien thi man hinh ket thuc ngay sau khi thua truoc khi quay lai Menu
-    if (gameOver) {
-        playGameOverSound();
-        renderer.draw(board, current.get(), score, level);
+    if (gameOver) showGameOver();
+}
 
-        std::cout << "\n===============================\n";
-        std::cout << "          GAME OVER!           \n";
-        std::cout << "   Bang da day, khong the tiep tuc.\n";
-        std::cout << "===============================\n";
-        std::cout << "Nhan phim bat ky de quay lai Menu...";
-        readKey();
-    }
+void Game::showGameOver() {
+    playGameOverSound();
+    renderer.draw(board, current.get(), score, level);
+
+    std::cout << "\n===============================\n";
+    std::cout << "          GAME OVER!           \n";
+    std::cout << "   Bang da day, khong the tiep tuc.\n";
+    std::cout << "===============================\n";
+    std::cout << "Nhan phim bat ky de quay lai Menu...";
+    std::cout.flush();
+
+    // Nguoi choi thuong dang bam/giu phim luc thua: cho mot chut roi bo cac phim cu,
+    // neu khong readKey() doc ngay phim cu va man hinh Game Over bien mat.
+    sleepMs(GAME_OVER_PAUSE_MS);
+    flushInput();
+    readKey();
 }
 
 void Game::run() {
