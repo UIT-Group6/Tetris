@@ -13,6 +13,7 @@ struct State {
     long clockMs = 0;                              // dong ho ao, chi tang qua sleepMs()
     std::deque<std::pair<long, int>> pending;      // (thoi diem bam, phim), tang dan theo thoi gian
     std::vector<std::pair<long, int>> readLog;     // (thoi diem doc, phim) da duoc game doc
+    std::vector<long> screenClears;                // thoi diem moi lan xoa man hinh (= moi lan ve)
     int clearSounds    = 0;
     int gameOverSounds = 0;
 };
@@ -45,7 +46,7 @@ inline void flushInput() {                     // bo cac phim da bam tinh den hi
     while (!s.pending.empty() && s.pending.front().first <= s.clockMs) s.pending.pop_front();
 }
 inline void sleepMs(int ms)            { fake::state().clockMs += ms; }
-inline void clearScreen()              {}
+inline void clearScreen()              { fake::state().screenClears.push_back(fake::state().clockMs); }
 inline void setColorForSymbol(char)    {}
 inline void resetColor()               {}
 inline void playClearSound(int)        { fake::state().clearSounds++; }

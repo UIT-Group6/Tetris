@@ -1,6 +1,7 @@
 #include "Game.h"
 #include "Platform.h"
 
+#include <cctype>
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
@@ -61,7 +62,8 @@ void Game::tryRotate() {
 
 void Game::handleInput() {
     if (!keyPressed()) return;
-    char c = readKey();
+    // Nhan ca chu hoa (bat Caps Lock) giong nhu menu dang nhan W/S.
+    char c = static_cast<char>(std::tolower(static_cast<unsigned char>(readKey())));
     switch (c) {
         case 'a': tryMove(-1, 0); break;
         case 'd': tryMove(1, 0);  break;
@@ -134,11 +136,18 @@ bool Game::showMenu() {
 void Game::playLoop() {
     resetGame();
     while (running) {
-        handleInput();
-        if (!running) break;
         update();
         renderer.draw(board, current.get(), score, level);
-        if (running) sleepMs(fallDelayMs);
+
+        // Cho du fallDelayMs toi lan roi tiep theo, nhung chia thanh cac lat INPUT_POLL_MS
+        // va doc phim trong moi lat: bam nhanh nhieu phim khong bi doi tung nhip roi.
+        for (int waited = 0; running && waited < fallDelayMs; waited += INPUT_POLL_MS) {
+            if (keyPressed()) {
+                handleInput();
+                renderer.draw(board, current.get(), score, level);
+            }
+            sleepMs(INPUT_POLL_MS);
+        }
     }
 
     // Hien thi man hinh ket thuc ngay sau khi thua truoc khi quay lai Menu

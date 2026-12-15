@@ -38,6 +38,7 @@ private:
     static const int DELAY_STEP_MS   = 50;   // moi level nhanh them
     static const int MIN_DELAY_MS    = 100;  // nhanh nhat
     static const int GAME_OVER_PAUSE_MS = 500; // cho truoc khi nhan phim o man hinh Game Over
+    static const int INPUT_POLL_MS   = 10;   // khoang doc phim trong luc cho khoi roi
 
     Board board;
     Renderer renderer;
