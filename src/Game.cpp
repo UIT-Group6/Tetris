@@ -136,17 +136,19 @@ void Game::playLoop() {
     }
 
     // Hien thi man hinh ket thuc ngay sau khi thua truoc khi quay lai Menu
-    if (gameOver) {
-        playGameOverSound();
-        renderer.draw(board, current.get(), score, level);
+    if (gameOver) showGameOver();
+}
 
-        std::cout << "\n===============================\n";
-        std::cout << "          GAME OVER!           \n";
-        std::cout << "   Bang da day, khong the tiep tuc.\n";
-        std::cout << "===============================\n";
-        std::cout << "Nhan phim bat ky de quay lai Menu...";
-        readKey();
-    }
+void Game::showGameOver() {
+    playGameOverSound();
+    renderer.draw(board, current.get(), score, level);
+
+    std::cout << "\n===============================\n";
+    std::cout << "          GAME OVER!           \n";
+    std::cout << "   Bang da day, khong the tiep tuc.\n";
+    std::cout << "===============================\n";
+    std::cout << "Nhan phim bat ky de quay lai Menu...";
+    readKey();
 }
 
 void Game::run() {
