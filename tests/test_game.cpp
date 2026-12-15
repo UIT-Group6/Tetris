@@ -1,4 +1,4 @@
-// tests/test_game.cpp - kiem thu lop Game (nhan phim, game over) bang FakePlatform.
+// tests/test_game.cpp - kiem thu lop Game (nhan phim, diem/level/toc do, game over) bang FakePlatform.
 // Phim va dong ho duoc gia lap nen test chay ngay, khong can console.
 //
 // Bien dich va chay (o thu muc goc cua repo):
@@ -93,6 +93,53 @@ struct GameTest {
         CHECK(!g.running, "running = false");
     }
 
+    static void testScoreTable() {
+        std::cout << "TC-SCORE-1: xoa 1/2/3/4 hang = 100/300/500/800 x level\n";
+        const int expected[] = { 0, 100, 300, 500, 800 };
+        for (int lines = 1; lines <= 4; lines++) {
+            Game g;
+            g.addScore(lines);
+            CHECK(g.score == expected[lines], "level 1, xoa " << lines << " hang = " << expected[lines]);
+        }
+        Game g;
+        g.level = 3;
+        g.addScore(4);
+        CHECK(g.score == 2400, "level 3, xoa 4 hang = 800 x 3");
+        g.addScore(0);
+        CHECK(g.score == 2400, "xoa 0 hang khong cong diem");
+    }
+
+    static void testLevelAndSpeed() {
+        std::cout << "TC-LEVEL-1: moi 5 hang len 1 level, moi level roi nhanh hon 50ms, toi thieu 100ms\n";
+        Game g;
+        g.addLines(4);
+        CHECK(g.level == 1 && g.fallDelayMs == 500, "4 hang: van level 1, 500ms");
+        g.addLines(1);
+        CHECK(g.level == 2 && g.fallDelayMs == 450, "5 hang: level 2, 450ms");
+        g.addLines(10);
+        CHECK(g.level == 4 && g.fallDelayMs == 350, "15 hang: level 4, 350ms");
+        g.addLines(100);
+        CHECK(g.fallDelayMs == 100, "level rat cao: khong nhanh hon 100ms");
+    }
+
+    static void testUpdateClearsLineAndScores() {
+        std::cout << "TC-SCORE-2: khoi I lap day hang 18 -> xoa hang, cong diem theo level TRUOC khi len level\n";
+        fake::reset();
+        Game g;
+        startWith(g, new IBlock());                    // I ngang o cot 5..8
+        for (int c = 1; c < Board::WIDTH - 1; c++)
+            if (c < 5 || c > 8) setCell(g.board, 18, c);
+        g.current->moveBy(0, 17);                      // hang IIII cua khoi nam o hang 18
+        g.linesCleared = 4;                            // con 1 hang nua la len level 2
+        g.update();
+        CHECK(g.score == 100, "diem tinh theo level 1 (100), khong phai level 2 (200)");
+        CHECK(g.linesCleared == 5 && g.level == 2, "tong 5 hang -> level 2");
+        CHECK(g.fallDelayMs == 450, "level 2 roi nhanh hon (450ms)");
+        CHECK(fake::state().clearSounds == 1, "phat am thanh xoa hang");
+        CHECK(g.board.at(18, 1) == ' ', "hang 18 da duoc xoa");
+        CHECK(g.current != nullptr && g.current->getY() == 0, "sinh khoi moi o dinh");
+    }
+
     static void testFullGameEndsWithGameOver() {
         std::cout << "TC-GAME-4: choi khong bam phim -> khoi chat dong toi dinh -> Game Over -> ve menu\n";
         fake::reset();
@@ -111,6 +158,9 @@ int main() {
     GameTest::testMoveKeys();
     GameTest::testRotateKey();
     GameTest::testSpawnBlockedIsGameOver();
+    GameTest::testScoreTable();
+    GameTest::testLevelAndSpeed();
+    GameTest::testUpdateClearsLineAndScores();
     GameTest::testFullGameEndsWithGameOver();
 
     std::cout << "\nKet qua: " << (checks - failures) << "/" << checks << " kiem tra dat";
