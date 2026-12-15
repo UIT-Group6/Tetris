@@ -148,6 +148,12 @@ void Game::showGameOver() {
     std::cout << "   Bang da day, khong the tiep tuc.\n";
     std::cout << "===============================\n";
     std::cout << "Nhan phim bat ky de quay lai Menu...";
+    std::cout.flush();
+
+    // Nguoi choi thuong dang bam/giu phim luc thua: cho mot chut roi bo cac phim cu,
+    // neu khong readKey() doc ngay phim cu va man hinh Game Over bien mat.
+    sleepMs(GAME_OVER_PAUSE_MS);
+    flushInput();
     readKey();
 }
 
