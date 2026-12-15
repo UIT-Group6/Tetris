@@ -13,6 +13,8 @@ public:
     void run();                      // vong lap chinh, ket thuc khi nhan 'q'
 
 private:
+    friend struct GameTest;          // cho tests/test_game.cpp kiem tra trang thai ben trong
+
     bool showMenu();                 // tra ve true neu chon Choi, false neu chon Thoat
     void resetGame();                // khoi tao lai trang thai cho van choi moi
     void playLoop();                 // vong lap choi game
